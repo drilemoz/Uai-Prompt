@@ -19,10 +19,25 @@ jobs:
           gradle-version: '8.13'
       - name: Testar núcleo
         run: bash tests/run.sh
-      - name: Instalar SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Configurar SDK Android 36
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+          accept-android-sdk-licenses: 'true'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Verificar SDK e ambiente
+        shell: bash
+        run: |
+          command -v sdkmanager
+          sdkmanager --version
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK_DIR"
+          test -f "$SDK_DIR/platforms/android-36/android.jar"
+          test -d "$SDK_DIR/build-tools/35.0.0"
+          java -version
+          gradle --version
       - name: Compilar APK debug
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: UaiPromptIA-debug

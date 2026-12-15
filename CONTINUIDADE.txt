@@ -1,0 +1,7 @@
+Uai Prompt IA 0.1.0-alpha.2 (versionCode 2)
+Base: UaiPromptIA-0.1.0-alpha.1.zip
+Logs: Uai-Prompt-Testar-e-gerar-APK-1-logs.zip
+Repositório indicado no log: drilemoz/Uai-Prompt
+Diagnóstico: todos os testes Java passaram; falha na etapa Instalar SDK, sdkmanager não encontrado, saída 127. AssembleDebug não executado.
+Correção: setup-android@v4 provisiona SDK e pacotes; verificações de plataforma 36 e build-tools 35.0.0; stacktrace no Gradle. JDK 17, Gradle 8.13 e AGP 8.13.2 mantidos. Núcleo, arquitetura e formato dos pesos intactos.
+Próximo passo: substituir arquivos na raiz do repositório (incluindo .github/workflows/build.yml), executar o workflow e baixar UaiPromptIA-debug. Se falhar, enviar os novos logs completos. Não houve alteração remota do repositório nem teste em Android nesta sessão.

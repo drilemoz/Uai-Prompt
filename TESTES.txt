@@ -1,0 +1,13 @@
+Teste novo: Mostre a rotina de uma pessoa na pra?a => Neutro
+Teste novo: Uma piada engra?ada termina em risadas => Humor
+Teste novo: Uma despedida com muita tristeza => Drama
+Teste novo: Dois amigos conversam e um responde => Di?logo
+Teste novo: O ciclista corre e faz movimentos r?pidos => A??o
+Par?metros: 98885 | pesos: 395556 bytes
+Perda inicial 1.6778 -> final 0.0084
+Treino: 50/50 | exemplos novos manuais: 5/5 (n?o representa valida??o ampla)
+Aprendizado personalizado: 0.0336 -> 0.9908
+PASS: contagem, treino, serializa??o, rejei??o, continuidade e campos vazios.
+PASS: estrutura YAML, provisionamento SDK e artefato APK.
+PASS: núcleo e testes originais preservados byte a byte.
+PENDENTE: execução real do setup-android e compilação do APK em GitHub Actions; ambiente local sem Gradle/SDK.
