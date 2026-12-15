@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(18),dp(16),dp(18),dp(24));scroll.addView(root);
         scroll.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in;});setContentView(scroll);scroll.requestApplyInsets();
         TextView title=text("Uai Prompt IA",27,FG);title.setTypeface(null,1);root.addView(title);
-        root.addView(text("0.1.0-alpha.3 • Offline • "+TinyModel.PARAMETERS+" parâmetros",13,MUTED));
+        root.addView(text("0.1.0-alpha.4 • Offline • "+TinyModel.PARAMETERS+" parâmetros",13,MUTED));
         status=text("Inicializando modelo…",14,MUTED);root.addView(status);
         header(root,"01  •  Descreva a cena");
         idea=field(root,"Ideia livre","Ex.: dois vizinhos conversam no corredor");

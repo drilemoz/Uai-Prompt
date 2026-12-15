@@ -1,7 +1,4 @@
-Uai Prompt IA 0.1.0-alpha.3 / versionCode 3
-Base: ZIP alpha.2, sem reconstrução do projeto.
-Log analisado: Uai-Prompt-Testar-e-gerar-APK-3-logs.zip (15/12/2026).
-SDK passou; falha HTTP 429 Maven Central na resolução de dependências.
-Correções: runner ubuntu-24.04; SDK detectado por arquivos, setup condicional; espelho Google Cloud; retry transitório com backoff e Central direto na última tentativa; assinatura debug, SHA-256, permissões e logs.
-Preservados: núcleo TinyModel, PromptEngine, SeedData, interface e formato .uai; apenas versão exibida atualizada. SDK 36, Build Tools 35.0.0, AGP 8.13.2, Gradle 8.13, Java 17.
-Próximo passo: executar GitHub Actions e instalar APK em Android, testar primeira abertura em modo avião. Não houve compilação Android real neste ambiente. Nenhuma alteração remota.
+Uai Prompt IA 0.1.0-alpha.4 / versionCode 4
+Base: ZIP alpha.3. Núcleo neural, manifesto, SDK 36, AGP, Gradle e scripts de SDK/retry preservados.
+Alterações: APK e SHA-256 individuais, upload-artifact v7 archive:false; job Release separado com download-artifact v8, checksum e publicação automática na branch padrão ou tag v correspondente. PR não publica. Releases existentes preservadas. APK debug como na versão anterior; sem chave persistente.
+Próximo passo: executar Actions no GitHub, conferir os dois downloads diretos, instalar e testar modo avião. Não houve publicação remota ou compilação Android real neste ambiente.
