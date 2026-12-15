@@ -1,0 +1,16 @@
+2026-12-15T14:40:02.6407825Z ##[group]Run sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+2026-12-15T14:40:02.6408430Z [36;1msdkmanager 'platforms;android-36' 'build-tools;35.0.0'[0m
+2026-12-15T14:40:02.6441774Z shell: /usr/bin/bash -e {0}
+2026-12-15T14:40:02.6442082Z env:
+2026-12-15T14:40:02.6442477Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-15T14:40:02.6443110Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-15T14:40:02.6443640Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-15T14:40:02.6444022Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-15T14:40:02.6444382Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-15T14:40:02.6444759Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-15T14:40:02.6445500Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-15T14:40:02.6446120Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-15T14:40:02.6446520Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-15T14:40:02.6446884Z ##[endgroup]
+2026-12-15T14:40:02.6506091Z /home/runner/work/_temp/466bcf4d-7247-4da7-a11c-9d35513d2353.sh: line 1: sdkmanager: command not found
+2026-12-15T14:40:02.6512371Z ##[error]Process completed with exit code 127.
