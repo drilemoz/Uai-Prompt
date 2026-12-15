@@ -1,10 +1,16 @@
-# Uai Prompt IA — 0.1.0-alpha.2
+# Uai Prompt IA — 0.1.0-alpha.3
 
 Protótipo Android de IA especializada na composição de prompts para Google Flow. Criado do zero, sem modelo pré-treinado, sem API, sem permissões de internet e sem bibliotecas de aprendizado de máquina.
 
 ## Correção alpha.2 — 15/12/2026
 
 O primeiro workflow no GitHub passou nos testes do núcleo, mas falhou na instalação do SDK com `sdkmanager: command not found` (código 127). A alpha.2 configura o SDK por meio de `android-actions/setup-android@v4`, instala explicitamente a plataforma 36 e Build Tools 35.0.0, verifica os caminhos antes da compilação e habilita stacktrace do Gradle. A versão do aplicativo foi incrementada para alpha.2 (versionCode 2). O núcleo neural e o formato de pesos foram preservados. A configuração segue a documentação de https://github.com/android-actions/setup-android e https://developer.android.com/build/releases/agp-8-13-0-release-notes.
+
+## Correção alpha.3 — 15/12/2026
+
+O log da execução 3 confirma: SDK 36 e Build Tools 35.0.0 válidos, núcleo aprovado e Gradle interrompido por HTTP 429 (Maven Central), durante resolução de dependências. O runner agora é ubuntu-24.04. A detecção usa os arquivos reais do SDK e não exige sdkmanager; setup-android só roda quando necessário. O espelho do Maven Central hospedado pelo Google Cloud é prioritário após Google Maven. O script tenta novamente apenas para falhas transitórias, com espera de 30 e 60 segundos e Maven Central direto na última tentativa. Não há desativação de TLS ou de verificações de assinatura. Versões Gradle/AGP/SDK mantidas. O CI verifica a assinatura do APK debug, ausência de permissão INTERNET e gera SHA-256 e logs.
+
+Fonte do espelho: https://docs.cloud.google.com/docs/buildpacks/java?hl=pt. A rede neural e o formato dos pesos são idênticos à alpha.2. Testes locais do núcleo e simulações de CI passaram; a resolução remota e a compilação Android real ainda não foram executadas neste ambiente.
 
 ## O que existe nesta versão
 
@@ -19,10 +25,14 @@ O primeiro workflow no GitHub passou nos testes do núcleo, mas falhou na instal
 ## Como testar
 
 1. Abra o projeto no Android Studio com JDK 17, Android SDK 36 e Gradle 8.13 (plugin Android 8.13.2). Ou envie **o conteúdo completo da pasta** para a raiz de um repositório GitHub, incluindo `.github`.
-2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera o artefato `UaiPromptIA-debug` contendo o APK de depuração. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
+2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera o artefato `UaiPromptIA-debug` contendo o APK de depuração e seu SHA-256. Os logs são disponibilizados separadamente. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
 3. Instale o APK debug gerado. Abra o aplicativo; na primeira execução ele cria e treina os pesos locais. Descreva sua ideia, peça uma sugestão, ajuste o tom e gere o prompt. Use Ensinar para corrigir o classificador. Exporte os pesos para fazer backup.
 4. Para testar apenas o núcleo em um computador com JDK: `bash tests/run.sh`.
 5. Para compilar localmente, instale o Gradle 8.13 e SDK 36, configure `ANDROID_HOME`/`local.properties` e rode `gradle :app:assembleDebug`. Não há Gradle wrapper incluído; o CI provisiona Gradle.
+
+## Verificação offline no celular
+
+Após instalar, ative modo avião e desligue Wi-Fi antes da primeira abertura. Aguarde o treinamento inicial, escreva uma ideia, use Sugerir tom com IA, escolha o tom correto e use Ensinar tom selecionado. Gere e copie o prompt, feche e abra o app e confirme que os pesos foram carregados. Exportação local funciona pelo seletor de arquivos; destinos em nuvem dependem do respectivo provedor. Flow é um serviço externo e não integra este APK.
 
 ## Limitações e próximas etapas
 

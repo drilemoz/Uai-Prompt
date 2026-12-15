@@ -1,4 +1,22 @@
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+pluginManagement {
+    repositories {
+        google()
+        if (System.getenv('UAI_MAVEN_SOURCE') != 'central') {
+            maven { name = 'MavenCentralGoogleMirror'; url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        }
+        mavenCentral()
+        // The Android plugin is published in Google Maven; no plugin portal needed.
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        if (System.getenv('UAI_MAVEN_SOURCE') != 'central') {
+            maven { name = 'MavenCentralGoogleMirror'; url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+        }
+        mavenCentral()
+    }
+}
 rootProject.name = 'UaiPromptIA'
 include ':app'

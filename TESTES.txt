@@ -1,3 +1,5 @@
+TESTES — alpha.3 (15/12/2026)
+Testes Java e simulações de CI, não compilação Android.
 Teste novo: Mostre a rotina de uma pessoa na pra?a => Neutro
 Teste novo: Uma piada engra?ada termina em risadas => Humor
 Teste novo: Uma despedida com muita tristeza => Drama
@@ -8,6 +10,15 @@ Perda inicial 1.6778 -> final 0.0084
 Treino: 50/50 | exemplos novos manuais: 5/5 (n?o representa valida??o ampla)
 Aprendizado personalizado: 0.0336 -> 0.9908
 PASS: contagem, treino, serializa??o, rejei??o, continuidade e campos vazios.
-PASS: estrutura YAML, provisionamento SDK e artefato APK.
-PASS: núcleo e testes originais preservados byte a byte.
-PENDENTE: execução real do setup-android e compilação do APK em GitHub Actions; ambiente local sem Gradle/SDK.
+SDK pronto: /tmp/tmp.dZFQXZOS3a/sdk
+ready=true
+ANDROID_HOME=/tmp/tmp.dZFQXZOS3a/sdk
+Compilação 1/3; Maven: mirror
+Received status code 429
+Compilação 2/3; Maven: mirror
+Received status code 429
+Compilação 3/3; Maven: central
+Compilação 1/3; Maven: mirror
+Java compilation error
+Erro não transitório: interrompendo sem repetir.
+PASS: SDK sem sdkmanager, retry HTTP 429, interrupção de falha permanente e manifesto offline.
