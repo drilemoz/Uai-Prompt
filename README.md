@@ -1,6 +1,29 @@
-# Uai Prompt IA — 0.1.0-alpha.4
+# Uai Prompt IA — 0.1.0-alpha.6
 
 Protótipo Android de IA especializada na composição de prompts para Google Flow. Criado do zero, sem modelo pré-treinado, sem API, sem permissões de internet e sem bibliotecas de aprendizado de máquina.
+
+## Novidades alpha.6 — 19/12/2026
+
+A Central de legendas é uma nova tela Android nativa separada, que usa o motor Java puro `SubtitleEngine` (reutilizável futuramente no AL Studio). Não adiciona dependências, permissões ou parâmetros neurais.
+
+1. Importe SRT, VTT ou TXT pelo seletor Android, ou cole o texto. UTF-8 e UTF-16 com BOM são aceitos. Blocos inválidos de legendas temporizadas são sinalizados e ignorados; revise a contagem antes de criar. A ordem é cronológica. As falas são mantidas, inclusive eventuais marcações originais.
+2. Separe possíveis histórias por pausas de 2, 4, 8 ou 15 segundos; escolha Uma história só para unir. TXT sem tempos usa parágrafos como divisões (ou uma história única). A contagem é apenas uma sugestão heurística, não compreensão semântica.
+3. Planeje clipes de 4, 8 ou 16 segundos. A divisão preserva blocos de legenda completos, sem duplicação; sobreposição ou fala longa pode ultrapassar a meta. O aplicativo indica esse caso. Os tempos no prompt Flow são relativos ao começo do trecho, não uma duração total. TXT não recebe tempos inventados.
+4. Informe opcionalmente os detalhes visuais e do quadro anterior. Escolha estilo ultra-realista, 3D, cartoon ou quadrinhos. A classificação de tom automática utiliza os pesos locais existentes, com fallback neutro; o usuário pode selecionar o tom manualmente.
+5. Gere prompt para Flow, imagem de referência 9:16, quadrinhos 9:16, descrição com hashtags (até 100 unidades UTF-16) ou transcrição. A descrição é um recorte do diálogo, não um título criativo. O idioma original é preservado; não há tradução ou reescrita generativa. Imagens e vídeos não são gerados nesta tela.
+6. Gere um clipe ou um pacote completo da história para Flow, imagem ou quadrinhos. Copie, compartilhe texto por outro aplicativo ou exporte TXT. A tela guarda o trabalho em memória durante seu uso; salve o resultado antes de sair. Compartilhamento depende do app escolhido.
+
+Limites de projeto para aparelhos simples: arquivo de até 256 KiB, 3.000 blocos, 4.096 caracteres por bloco; pacote de até 50 clipes e 100 mil caracteres; prévia de saída limitada a 12 mil caracteres, cópia/exportação completas. Leitura, análise e classificação em thread de trabalho; a atualização da lista é feita na interface. Não há bibliotecas de IA externas, GPU obrigatória ou download de modelos. O foco de hardware é Android 8+ com 2 GB de RAM, porém não há benchmark real nem garantia de desempenho nesses aparelhos. O minSdk original (24) foi mantido. Os 98.885 parâmetros e o formato de pesos .uai não mudaram. SDK 36 e pipeline de distribuição APK sem ZIP mantidos.
+
+Testes Java ampliados em `tests/SubtitleTest.java`. A execução local utilizou o compilador interno do Java 21 com alvo Java 17, pois este ambiente não contém o executável javac nem o SDK Android. O GitHub usa JDK 17. Não houve build Android, instalação, publicação remota ou teste de interface.
+
+## Novidades alpha.5
+
+- Ao abrir pela primeira vez, o aplicativo prepara os pesos e apresenta um prompt completo de exemplo. A biblioteca oferece 15 cenas originais, três por categoria, com todos os campos editáveis.
+- Geração automática: escreva a ideia e toque no botão; o classificador escolhe o tom se o escore atingir 55%, senão usa neutro. O compositor preserva os campos preenchidos e não inventa detalhes ausentes.
+- Use **Nova ideia** para limpar os campos de exemplo antes de escrever uma cena independente. Próximo prompt percorre a biblioteca, mediante confirmação. Os campos, o último resultado, o tom e o índice da biblioteca são salvos localmente ao sair da tela. Após editar, gere novamente antes de copiar.
+- Instalações novas treinam também com os exemplos da biblioteca. Pesos já salvos/importados são preservados; o botão de ensino permanece disponível. Não há geração livre de texto nem GPU nesta versão.
+- SDK 36, workflow de APK individual e Release mantidos. APK ainda assinado em debug.
 
 ## Correção alpha.2 — 15/12/2026
 
@@ -15,7 +38,7 @@ Fonte do espelho: https://docs.cloud.google.com/docs/buildpacks/java?hl=pt. A re
 ## O que existe nesta versão
 
 - Rede MLP própria, 1.024 entradas (hash de palavras e pares de palavras), 96 neurônios ocultos tanh, cinco saídas softmax: neutro, humor, drama, diálogo, ação. 98.885 pesos e vieses treináveis em FP32, inicializados aleatoriamente. Não é um Transformer nem um modelo generativo de linguagem.
-- Treinamento inicial no próprio aparelho, a partir de 50 exemplos sintéticos escritos para o projeto; 35 épocas com SGD. As operações são feitas em Java na CPU em uma thread separada.
+- Treinamento inicial no próprio aparelho, a partir de 50 exemplos sintéticos escritos para o projeto; 35 épocas com SGD, seguidas de 15 épocas sobre as 15 cenas completas da biblioteca nas instalações novas. As operações são feitas em Java na CPU em uma thread separada.
 - Botão para sugerir tom; abaixo de 55% de escore mantém a escolha atual. Escore não calibrado, não é garantia de precisão. O usuário pode escolher manualmente o tom.
 - Botão Ensinar tom selecionado: treina os pesos reais, com uma época de revisão da base inicial e 12 passos no exemplo do usuário; salva o modelo atualizado localmente. Não modifica o texto do usuário. O histórico de exemplos personalizados não é armazenado separadamente nesta versão; treinamentos sucessivos podem esquecer exemplos antigos.
 - Compositor determinístico de prompts: ideia livre, estado inicial, personagens, cenário, ações em ordem, falas exatas, câmera e estado final. Mantém campos preenchidos literalmente; não cria detalhes faltantes. Não interpreta automaticamente uma ideia livre em todos os campos, não verifica contradições semânticas, não analisa imagens nem valida o resultado do Flow.
@@ -25,7 +48,7 @@ Fonte do espelho: https://docs.cloud.google.com/docs/buildpacks/java?hl=pt. A re
 ## Como testar
 
 1. Abra o projeto no Android Studio com JDK 17, Android SDK 36 e Gradle 8.13 (plugin Android 8.13.2). Ou envie **o conteúdo completo da pasta** para a raiz de um repositório GitHub, incluindo `.github`.
-2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.4` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
+2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.6` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
 3. Instale o APK debug gerado. Abra o aplicativo; na primeira execução ele cria e treina os pesos locais. Descreva sua ideia, peça uma sugestão, ajuste o tom e gere o prompt. Use Ensinar para corrigir o classificador. Exporte os pesos para fazer backup.
 4. Para testar apenas o núcleo em um computador com JDK: `bash tests/run.sh`.
 5. Para compilar localmente, instale o Gradle 8.13 e SDK 36, configure `ANDROID_HOME`/`local.properties` e rode `gradle :app:assembleDebug`. Não há Gradle wrapper incluído; o CI provisiona Gradle.

@@ -1,4 +1,7 @@
-Uai Prompt IA 0.1.0-alpha.4 / versionCode 4
-Base: ZIP alpha.3. Núcleo neural, manifesto, SDK 36, AGP, Gradle e scripts de SDK/retry preservados.
-Alterações: APK e SHA-256 individuais, upload-artifact v7 archive:false; job Release separado com download-artifact v8, checksum e publicação automática na branch padrão ou tag v correspondente. PR não publica. Releases existentes preservadas. APK debug como na versão anterior; sem chave persistente.
-Próximo passo: executar Actions no GitHub, conferir os dois downloads diretos, instalar e testar modo avião. Não houve publicação remota ou compilação Android real neste ambiente.
+Uai Prompt IA 0.1.0-alpha.6 / versionCode 6 — 19/12/2026
+Base real: UaiPromptIA-0.1.0-alpha.5.zip
+Novidades: SubtitleEngine (Java puro reutilizável) e SubtitleActivity (tela Android).
+SRT, VTT, TXT, texto colado, pausas configuráveis, seleção de história e clipe, planejamento em 4/8/16s, alerta quando um bloco ultrapassa a meta. Saídas Flow, imagem, quadrinhos, transcrição e descrição limitada a 100 caracteres. Pacote de história, copiar, salvar TXT, compartilhar. Contexto visual manual; tom automático pelo modelo existente.
+Limites: 256 KiB, 3000 blocos, pacote 50 clipes/100 mil caracteres. Sem nova dependência ou parâmetros. Divisão é heurística, não adaptação/tradução semântica. Sem tempos inventados em TXT.
+SDK 36, workflow, formato de pesos e rede original preservados. Assinatura debug.
+Testes Java e simulações de SDK/Release aprovados localmente. Build Android/instalação e publicação ainda pendentes. Próxima etapa: testar com legendas reais e aparelhos de 2 GB; integrar motor ao AL Studio depois da validação.

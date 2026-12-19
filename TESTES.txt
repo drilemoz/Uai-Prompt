@@ -1,16 +1,21 @@
-Teste novo: Mostre a rotina de uma pessoa na pra?a => Neutro
-Teste novo: Uma piada engra?ada termina em risadas => Humor
+Alpha.6 — testes locais Java e simulações de CI — 19/12/2026
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Teste novo: Mostre a rotina de uma pessoa na praça => Neutro
+Teste novo: Uma piada engraçada termina em risadas => Humor
 Teste novo: Uma despedida com muita tristeza => Drama
-Teste novo: Dois amigos conversam e um responde => Di?logo
-Teste novo: O ciclista corre e faz movimentos r?pidos => A??o
-Par?metros: 98885 | pesos: 395556 bytes
+Teste novo: Dois amigos conversam e um responde => Diálogo
+Teste novo: O ciclista corre e faz movimentos rápidos => Ação
+PASS: biblioteca 15 exemplos, cobertura, independência, geração automática; exemplos de treino classificados: 15/15.
+Parâmetros: 98885 | pesos: 395556 bytes
 Perda inicial 1.6778 -> final 0.0084
-Treino: 50/50 | exemplos novos manuais: 5/5 (n?o representa valida??o ampla)
+Treino: 50/50 | exemplos novos manuais: 5/5 (não representa validação ampla)
 Aprendizado personalizado: 0.0336 -> 0.9908
-PASS: contagem, treino, serializa??o, rejei??o, continuidade e campos vazios.
-SDK pronto: /tmp/tmp.ETEk94Bvl6/sdk
+PASS: contagem, treino, serialização, rejeição, continuidade e campos vazios.
+PASS: SRT/VTT/TXT, codificação, limites, pausas, clipes, continuidade, saídas, Unicode e integridade das falas.
+SDK pronto: /tmp/tmp.5S6yh9qzKS/sdk
 ready=true
-ANDROID_HOME=/tmp/tmp.ETEk94Bvl6/sdk
+ANDROID_HOME=/tmp/tmp.5S6yh9qzKS/sdk
 Compilação 1/3; Maven: mirror
 Received status code 429
 Compilação 2/3; Maven: mirror
@@ -22,12 +27,13 @@ Erro não transitório: interrompendo sem repetir.
 PASS: SDK sem sdkmanager, retry HTTP 429, interrupção de falha permanente e manifesto offline.
 UaiPromptIA.apk: OK
 UaiPromptIA.apk: OK
-release create v0.1.0-alpha.4 dist/UaiPromptIA.apk dist/UaiPromptIA.apk.sha256 --target abc123 --title Uai Prompt IA 0.1.0-alpha.4 --notes APK experimental assinado em modo debug. IA local, sem permissão INTERNET. Confira o SHA-256 antes de instalar. --prerelease
+release create v0.1.0-alpha.6 dist/UaiPromptIA.apk dist/UaiPromptIA.apk.sha256 --target abc123 --title Uai Prompt IA 0.1.0-alpha.6 --notes APK experimental assinado em modo debug. IA local, sem permissão INTERNET. Confira o SHA-256 antes de instalar. --prerelease
 UaiPromptIA.apk: OK
-Release v0.1.0-alpha.4 já existe; mantida sem sobrescrever. Incremente versionName para publicar outra versão.
-Tag divergente da versão do aplicativo: refs/tags/v0.1.0-alpha.3 / v0.1.0-alpha.4
+Release v0.1.0-alpha.6 já existe; mantida sem sobrescrever. Incremente versionName para publicar outra versão.
+Tag divergente da versão do aplicativo: refs/tags/v0.1.0-alpha.3 / v0.1.0-alpha.6
 UaiPromptIA.apk: FAILED
 sha256sum: WARNING: 1 computed checksum did NOT match
 PASS: preparação APK individual, SHA-256, publicação simulada, proteção contra sobrescrita, tag divergente e APK corrompido.
 
-Validação YAML: aprovada; dois artefatos sem ZIP, job Release condicionado. Publicação e compilação reais não executadas.
+PASS: núcleo, workflow e SDK preservados byte a byte; manifesto offline e nova Activity privada.
+PENDENTE: build Android, interface real e publicação remota.

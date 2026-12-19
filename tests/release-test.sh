@@ -18,7 +18,7 @@ chmod +x "$T/bin/gh"
  bash ci/prepare-apk.sh
  (cd dist && sha256sum -c UaiPromptIA.apk.sha256)
  MODE=new bash ci/publish-release.sh
- grep -F 'release create v0.1.0-alpha.4 dist/UaiPromptIA.apk dist/UaiPromptIA.apk.sha256 --target abc123' gh.calls
+ grep -F 'release create v0.1.0-alpha.6 dist/UaiPromptIA.apk dist/UaiPromptIA.apk.sha256 --target abc123' gh.calls
  : > gh.calls
  MODE=existing bash ci/publish-release.sh
  [[ $(wc -l < gh.calls) == 1 ]]
