@@ -30,6 +30,43 @@ public final class PromptLibrary {
         "Ciclista 1: voz adulta, ritmo tranquilo. Ciclista 2: voz adulta, natural.",
         "","",""
     };
+    /** Human-authored English equivalents of built-in example fields. User-edited content is not silently translated. */
+    private static final String[][] EN={
+        {"A doctor makes a joke with a patient in the corridor.","Both are standing near the entrance.","médico: Adult doctor in a white coat.\npaciente: Adult patient in a blue blouse.","Brazilian hospital corridor with soft white lighting.","The doctor asks if she is feeling well. She responds. He jokes and laughs. She turns toward the exit and walks away bewildered.","Stable medium shot following the exit.","The patient walks out through the entrance; the doctor remains in the corridor.","médico: Natural relaxed adult male voice, Brazilian Portuguese.\npaciente: Calm adult female voice, Brazilian Portuguese."},
+        {"A robot mistakes a potted plant for a colleague.","The robot stands next to the pot.","robô: Small white metal robot with a blue visor.","Bright office with a flowerpot on a table.","The robot greets the plant, waits for an answer and tilts its head in confusion.","Fixed medium shot.","The robot stares at the pot with a confused expression.","robô: Clear friendly synthetic voice with a slight Minas Gerais accent; keep the same timbre and pace."},
+        {"Two friends make a joke about coffee.","Both are sitting at the table.","primeiro: Adult man wearing a plaid shirt.\nsegundo: Adult man wearing a gray T-shirt.","Simple countryside bar in natural light.","The first looks at the empty cup and asks a question. The second replies. Both laugh only at the end.","Two-shot.","Both remain seated, laughing.","primeiro: Natural adult male voice, rural Minas Gerais accent.\nsegundo: Cheerful adult male voice, rural Minas Gerais accent."},
+        {"A peaceful square at dawn.","The square is empty.","","Tree-lined square with wooden benches and gentle dawn lighting.","Leaves sway gently in the wind.","Fixed wide shot.","The square remains empty and quiet.",""},
+        {"A bicycle resting beside a porch.","The bicycle is leaning against the wall.","","Porch of a simple house, blue bicycle and afternoon lighting.","The camera slowly reveals the bicycle and the porch.","Gentle lateral move.","The bicycle remains in the same position.",""},
+        {"An everyday coffee-making scene.","An empty cup is on the table.","Adult wearing a light-colored T-shirt.","Simple kitchen illuminated by the window.","The person pours coffee into the cup and sets the flask on the table.","Close-up of hands and cup.","The full cup remains on the table.",""},
+        {"An emotional farewell between friends.","The friends stand near a door.","Two adults in casual clothing.","Living room with soft morning lighting.","They embrace silently, separate and one heads toward the door.","Medium shot without cuts.","One friend stands by the door and the other remains in the room.",""},
+        {"A woman feels nostalgic while looking at a photograph.","She is seated holding the photograph.","Adult woman wearing a beige sweater.","Quiet bedroom with soft natural lighting.","She looks at the photo, smiles subtly and takes a deep breath.","Slow push-in toward her face.","She remains seated holding the photograph.",""},
+        {"An emotional reunion after a trip.","Two people spot each other from a distance.","Two adults, one carrying a blue backpack.","Bus station arrival area in daylight.","They walk toward each other and embrace emotionally.","Wide shot following the reunion.","They remain embraced.",""},
+        {"Two neighbors talk about the weather.","The neighbors stand in front of the gate.","Two adults in casual clothes.","Brazilian residential street on a cloudy morning.","One person looks at the sky and asks a question. The other answers.","Medium shot with both visible.","Both remain in front of the gate.","vizinho: Casual adult voice.\nvizinha: Clear natural adult voice."},
+        {"A robot explains how a solar installation works.","The robot is next to a small demonstration panel.","robô: White robot with blue visor.\nvisitante: Adult visitor.","Well-lit science fair.","The visitor asks a question. The robot points to the panel and replies.","Fixed two-shot.","Both remain in front of the panel.","visitante: Curious adult voice.\nrobô: Clear synthetic voice with an instructive pace."},
+        {"Two cyclists talk during a break.","The cyclists have stopped beside their bicycles.","Two adults wearing helmets and cycling clothes.","Rest area away from traffic in natural light.","One cyclist asks about the next stop. The other replies.","Stable medium shot.","Both remain beside the bicycles.","ciclista 1: Calm adult voice.\nciclista 2: Natural adult voice."},
+        {"A cyclist rides along a bike path and turns.","The cyclist is already riding.","Adult cyclist with helmet and blue bicycle.","Empty bike path in a park with morning lighting.","The cyclist maintains a moderate speed, takes a gentle turn and continues riding.","Stable lateral tracking shot.","The cyclist continues along the route.",""},
+        {"A dog runs and plays in the garden.","The dog stands next to the grass.","Adult caramel-colored dog.","Fenced garden with natural light.","The dog chases a ball, stops next to it and wags its tail.","Wide shot following the movement.","The dog remains next to the ball.",""},
+        {"A bird flies and lands on a branch.","The bird is already flying.","Small green-feathered bird.","Tree in a garden with soft lighting.","The bird approaches the branch, lands and folds its wings.","Smooth tracking shot until landing.","The bird remains perched on the branch.",""}
+    };
+    static String englishField(String raw,int field){
+        if(raw==null||raw.isEmpty())return raw==null?"":raw;
+        int col=field<5?field:field==6?5:field==7?6:7;
+        for(int i=0;i<DATA.length;i++){
+            String original=field==8?VOICES[i]:DATA[i][field+1];
+            if(raw.equals(original))return EN[i][col];
+        }
+        return raw;
+    }
+    public static PromptEngine.Scene louro(){
+        PromptEngine.Scene s=new PromptEngine.Scene();
+        s.people="senhor: Elderly man wearing a straw hat and blue plaid shirt.\nlouro: Green parrot with yellow and blue feathers on his head.";
+        s.voices="senhor: Deep, slightly raspy voice with a natural Minas Gerais accent.";
+        s.location="Preserve the sunset lighting.";
+        s.actions="0–7s: Cut to a close-up of the senhor's face as he asks:\n7–8s: The senhor closes his mouth and waits for the answer.";
+        s.dialogue="senhor: Ô Louro, a vizinha agora tá fitness, só come salada... que que cê acha?";
+        s.end="No laughter yet." ;
+        return s;
+    }
     public static int size(){return DATA.length;}
     public static int tone(int i){return Integer.parseInt(DATA[i][0]);}
     public static PromptEngine.Scene scene(int i){String[] a=DATA[i];PromptEngine.Scene s=new PromptEngine.Scene();s.idea=a[1];s.initial=a[2];s.people=a[3];s.location=a[4];s.actions=a[5];s.dialogue=a[6];s.camera=a[7];s.end=a[8];s.voices=VOICES[i];return s;}

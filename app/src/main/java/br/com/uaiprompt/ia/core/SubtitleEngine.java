@@ -119,7 +119,7 @@ public final class SubtitleEngine {
             StringBuilder transcript=new StringBuilder();
             for(Cue c:clip.cues){if(transcript.length()>0)transcript.append('\n');if(c.timed())transcript.append('[').append(stamp(c.start-clip.start)).append(" – ").append(stamp(c.end-clip.start)).append("] ");transcript.append(c.text);}
             String[] enStyles={"Photorealistic","3D animation","Cartoon","Comic book"};
-            PromptEngine.Options actual=new PromptEngine.Options(opts.english,opts.compact,opts.cameraMode,opts.continuation||index>0);
+            PromptEngine.Options actual=new PromptEngine.Options(opts.english,opts.compact,opts.cameraMode,opts.continuation||index>0,opts.referenceImage);
             return PromptEngine.renderTranscript(transcript.toString(),clip.transcript(),context,opts.english?enStyles[style]:STYLES[style],tone,actual);
         }
         StringBuilder b=new StringBuilder(format==1?"PROMPT PARA IMAGEM DE REFERÊNCIA 9:16\n":"PROMPT PARA QUADRINHOS 9:16\n");

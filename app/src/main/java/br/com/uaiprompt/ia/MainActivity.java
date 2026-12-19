@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
     private int renderedTone=0,renderedOptions=0;
     private EditText idea, initial, people, location, actions, dialogue, camera, end, voices;
     private Spinner tone,language,length,cameraMode;
-    private CheckBox continuation;
+    private CheckBox continuation,referenceImage;
     private Button predict, generate, train, export, load, automatic, example, clear, organize;
     private int nextExample=0;
     private boolean busy=true;
@@ -53,10 +53,11 @@ public class MainActivity extends Activity {
 
         ui.section(editor,"Criar prompt","Comece com uma ideia. Os demais detalhes são opcionais.");
         LinearLayout quick=ui.card(editor);
-        idea=field(quick,"Ideia livre","Ex.: dois vizinhos conversam no corredor");
+        idea=field(quick,"Ideia livre","Ex.: dois vizinhos conversam no corredor; ou cole um prompt pronto");
         organize=ui.button(quick,"Organizar roteiro colado",false,v->{PromptEngine.Scene old=scene(),organized=PromptEngine.organize(old);if(old==organized){toast("Nenhuma seção explícita nova. Use Personagens:, Falas:, Ações: etc.");return;}fillScene(organized);setDetails(true);toast("Seções organizadas. Revise antes de gerar.");});
         automatic=ui.button(quick,"✦  Gerar automaticamente",true,v->automaticPrompt());
         example=ui.button(quick,"Próximo exemplo",false,v->confirmExample());
+        ui.button(quick,"Exemplo: senhor e Louro",false,v->{if(busy){toast("Aguarde o modelo local.");return;}new AlertDialog.Builder(this).setTitle("Carregar exemplo do Louro?").setMessage("Substitui a cena atual pelo exemplo de 0–8 segundos.").setNegativeButton("Cancelar",null).setPositiveButton("Carregar",(d,w)->{PromptEngine.Scene sample=PromptLibrary.louro();fillScene(sample);language.setSelection(1);length.setSelection(1);cameraMode.setSelection(1);referenceImage.setChecked(true);continuation.setChecked(false);tone.setSelection(1);setPrompt(PromptEngine.render(sample,1,new PromptEngine.Options(true,true,1,false,true)),1);ui.show(2);ui.scrollTop();}).show();});
         clear=ui.button(quick,"Nova ideia",false,v->new AlertDialog.Builder(this).setTitle("Começar nova cena?").setMessage("Os campos e o prompt atuais serão limpos.").setNegativeButton("Cancelar",null).setPositiveButton("Limpar",(d,w)->{fillScene(new PromptEngine.Scene());continuation.setChecked(false);tone.setSelection(0);setPrompt("Descreva sua nova ideia e gere o prompt.");idea.requestFocus();}).show());
         detailCard=ui.card(editor);
         detailToggle=ui.button(detailCard,"Detalhes da cena  +",false,v->setDetails(details.getVisibility()!=View.VISIBLE));
@@ -76,7 +77,9 @@ public class MainActivity extends Activity {
         language=option(outputSettings,"Idioma das instruções",PromptEngine.LANGUAGES);
         length=option(outputSettings,"Nível de detalhe",PromptEngine.LENGTHS);
         cameraMode=option(outputSettings,"Câmera automática",PromptEngine.CAMERAS);
-        ui.note(outputSettings,"A câmera descrita na cena tem prioridade. No inglês, os textos digitados e as falas permanecem no idioma original.");
+        ui.note(outputSettings,"Os prompts são diretos; as falas permanecem no idioma original. Os exemplos internos têm descrições em inglês. Textos livres não são traduzidos automaticamente.");
+        referenceImage=new CheckBox(this);referenceImage.setText("Usar imagem fornecida como quadro inicial exato");referenceImage.setTextColor(StudioUi.TEXT);referenceImage.setChecked(true);ui.add(outputSettings,referenceImage,7);
+        ui.note(outputSettings,"O último quadro mostra todos os personagens originais juntos quando há mais de um.");
         continuation=new CheckBox(this);continuation.setText("Continuar do último quadro aprovado");continuation.setTextColor(StudioUi.TEXT);continuation.setPadding(0,ui.dp(8),0,ui.dp(8));ui.add(outputSettings,continuation,8);
         LinearLayout mood=ui.card(editor);
         ui.add(mood,ui.text("Tom da cena",19,StudioUi.TEXT,true),10);
@@ -103,7 +106,7 @@ public class MainActivity extends Activity {
         ui.add(filesCard,ui.text("Backup dos pesos",18,StudioUi.TEXT,true),9);
         export=ui.button(filesCard,"Exportar pesos (.uai)",true,v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"uai-prompt-model.uai");startActivityForResult(i,EXPORT);});
         load=ui.button(filesCard,"Importar pesos (.uai)",false,v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,IMPORT);});
-        ui.note(modelPage,"Uai Prompt IA • 0.1.0-alpha.8");
+        ui.note(modelPage,"Uai Prompt IA • 0.1.0-alpha.9");
         restoring=true;restoreDraft();restoring=false;refreshResult();
         for(EditText e:fields())e.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int a,int c,int f){}
@@ -118,6 +121,7 @@ public class MainActivity extends Activity {
             public void onNothingSelected(AdapterView<?> p){}
             public void onItemSelected(AdapterView<?> p,View v,int n,long id){if(!restoring&&options().key()!=renderedOptions)markDirty();else refreshResult();}
         });
+        referenceImage.setOnCheckedChangeListener((v,checked)->{if(!restoring&&options().key()!=renderedOptions)markDirty();else refreshResult();});
         continuation.setOnCheckedChangeListener((v,checked)->{if(!restoring&&options().key()!=renderedOptions)markDirty();else refreshResult();});
         ui.show(state==null?0:state.getInt("page",0));
         setBusy(true,"Preparando pesos locais…");
@@ -134,9 +138,11 @@ public class MainActivity extends Activity {
         nextExample=Math.floorMod(p.getInt("nextExample",0),PromptLibrary.size());
         EditText[] fs=fields();for(int i=0;i<fs.length;i++)fs[i].setText(p.getString("field"+i,""));
         tone.setSelection(Math.max(0,Math.min(TinyModel.OUTPUT-1,p.getInt("tone",0))));
-        language.setSelection(Math.max(0,Math.min(PromptEngine.LANGUAGES.length-1,p.getInt("language",0))));
-        length.setSelection(Math.max(0,Math.min(PromptEngine.LENGTHS.length-1,p.getInt("length",0))));
-        cameraMode.setSelection(Math.max(0,Math.min(PromptEngine.CAMERAS.length-1,p.getInt("cameraMode",0))));
+        boolean migration=p.getInt("engineVersion",0)<PromptEngine.ENGINE_VERSION;
+        language.setSelection(migration?1:Math.max(0,Math.min(PromptEngine.LANGUAGES.length-1,p.getInt("language",1))));
+        length.setSelection(migration?1:Math.max(0,Math.min(PromptEngine.LENGTHS.length-1,p.getInt("length",1))));
+        cameraMode.setSelection(migration?1:Math.max(0,Math.min(PromptEngine.CAMERAS.length-1,p.getInt("cameraMode",1))));
+        referenceImage.setChecked(p.getBoolean("referenceImage",true));
         continuation.setChecked(p.getBoolean("continuation",false));
         String prior=p.getString("result",PREPARING);dirty=p.getBoolean("dirty",false);
         renderedTone=p.getInt("renderedTone",tone.getSelectedItemPosition());renderedOptions=p.getInt("renderedOptions",options().key());
@@ -152,14 +158,14 @@ public class MainActivity extends Activity {
         p.putInt("nextExample",nextExample).putInt("tone",tone.getSelectedItemPosition()).putString("result",result.getText().toString())
          .putBoolean("dirty",dirty).putInt("renderedTone",renderedTone).putInt("renderedOptions",renderedOptions)
          .putInt("language",language.getSelectedItemPosition()).putInt("length",length.getSelectedItemPosition()).putInt("cameraMode",cameraMode.getSelectedItemPosition())
-         .putBoolean("continuation",continuation.isChecked()).putInt("engineVersion",PromptEngine.ENGINE_VERSION).apply();
+         .putBoolean("continuation",continuation.isChecked()).putBoolean("referenceImage",referenceImage.isChecked()).putInt("engineVersion",PromptEngine.ENGINE_VERSION).apply();
     }
     @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("page",ui.selected());b.putBoolean("detailsOpen",details.getVisibility()==View.VISIBLE);}
     @Override public void onBackPressed(){if(ui.selected()!=0)ui.show(0);else super.onBackPressed();}
     private void setDetails(boolean open){details.setVisibility(open?View.VISIBLE:View.GONE);detailToggle.setText(open?"Detalhes da cena  −":"Detalhes da cena  +");}
     private EditText field(LinearLayout r,String name,String hint){EditText e=ui.field(r,name,hint,2,8);e.setSaveEnabled(false);return e;}
     private Spinner option(LinearLayout root,String label,String[] choices){ui.label(root,label);Spinner s=new Spinner(this,Spinner.MODE_DROPDOWN);ui.spinnerStyle(s);ui.adapt(s,choices,0);ui.add(root,s,12);return s;}
-    private PromptEngine.Options options(){return new PromptEngine.Options(language.getSelectedItemPosition()==1,length.getSelectedItemPosition()==1,Math.max(0,cameraMode.getSelectedItemPosition()),continuation.isChecked());}
+    private PromptEngine.Options options(){return new PromptEngine.Options(language.getSelectedItemPosition()==1,length.getSelectedItemPosition()==1,Math.max(0,cameraMode.getSelectedItemPosition()),continuation.isChecked(),referenceImage.isChecked());}
     private boolean ready(){return !dirty&&renderedTone==tone.getSelectedItemPosition()&&renderedOptions==options().key()&&PromptEngine.isVideoPrompt(result.getText().toString());}
     private void markDirty(){if(!restoring&&result!=null&&PromptEngine.isVideoPrompt(result.getText().toString())){dirty=true;refreshResult();}}
     private void setPrompt(String value){setPrompt(value,tone.getSelectedItemPosition());}
@@ -170,7 +176,7 @@ public class MainActivity extends Activity {
     private String val(EditText e){return e.getText().toString();}
     private PromptEngine.Scene scene(){PromptEngine.Scene s=new PromptEngine.Scene();s.idea=val(idea);s.initial=val(initial);s.people=val(people);s.location=val(location);s.actions=val(actions);s.dialogue=val(dialogue);s.camera=val(camera);s.end=val(end);s.voices=val(voices);return s;}
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
-    private void setBusy(boolean b,String msg){busy=b;status.setText(msg);predict.setEnabled(!b&&model!=null);train.setEnabled(!b&&model!=null);generate.setEnabled(!b);export.setEnabled(!b&&model!=null);load.setEnabled(!b);automatic.setEnabled(!b&&model!=null);example.setEnabled(!b);clear.setEnabled(!b);organize.setEnabled(!b);language.setEnabled(!b);length.setEnabled(!b);cameraMode.setEnabled(!b);continuation.setEnabled(!b);for(EditText e:fields())e.setEnabled(!b);tone.setEnabled(!b);refreshResult();}
+    private void setBusy(boolean b,String msg){busy=b;status.setText(msg);predict.setEnabled(!b&&model!=null);train.setEnabled(!b&&model!=null);generate.setEnabled(!b);export.setEnabled(!b&&model!=null);load.setEnabled(!b);automatic.setEnabled(!b&&model!=null);example.setEnabled(!b);clear.setEnabled(!b);organize.setEnabled(!b);language.setEnabled(!b);length.setEnabled(!b);cameraMode.setEnabled(!b);continuation.setEnabled(!b);referenceImage.setEnabled(!b);for(EditText e:fields())e.setEnabled(!b);tone.setEnabled(!b);refreshResult();}
     private void done(String s){runOnUiThread(()->{if(!isDestroyed())setBusy(false,s);});}
     private void failed(String s){done(s);}
     private void save(TinyModel m)throws IOException{FileOutputStream out=stored.startWrite();try{m.write(out);stored.finishWrite(out);}catch(IOException|RuntimeException e){stored.failWrite(out);throw e;}}

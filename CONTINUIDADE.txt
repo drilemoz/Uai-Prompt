@@ -1,3 +1,10 @@
+Uai Prompt IA 0.1.0-alpha.9 / versionCode 9 — 19/12/2026
+Base real: UaiPromptIA-0.1.0-alpha.8.zip.
+Compositor DirectPrompt: prompt sem título ou seções de relatório, imagem inicial exata por padrão, inglês + compacto por padrão no app, personagens rotulados, descrição e voz agrupadas, falas inseridas nos intervalos quando identificáveis sem inferir tempos. Colagem direta de prompt reconhecido preservada. Regra de enquadramento conjunto obrigatório ao final para mais de um personagem, sem recriação/duplicação; exemplo Louro dedicado. Central de legendas Flow usa compositor direto; demais formatos preservados.
+Motor original TinyModel/SeedData, quantidade dos pesos e workflow intactos. Os 15 exemplos de treinamento foram preservados, com equivalentes descritivos em inglês pré-cadastrados. Conteúdo livre não é traduzido. Rascunhos antigos mantidos e saída antiga válida regenerada no novo formato. Nova opção de imagem inicial salva.
+Testes Java, CI e release simulado passaram; parse de 9 fontes Java e XML. APK/instalação/teste de interface pendentes por ausência do SDK/Gradle; execute o workflow e compare a geração do exemplo Louro no Flow.
+
+--- Histórico ---
 Uai Prompt IA 0.1.0-alpha.8 / versionCode 8 — 19/12/2026
 Base real: UaiPromptIA-0.1.0-alpha.7.zip.
 PromptEngine v2: instruções cinematográficas e compactas, PT/EN (texto original preservado), ordem de rótulos de fala e câmera por falante, vozes específicas, continuidade explícita, organização de roteiro rotulado, verificação de campos pendentes. Integração também no Flow da central de legendas. Outros formatos preservados. O modelo neural e formato de pesos permanecem iguais; a composição é determinística, não LLM.

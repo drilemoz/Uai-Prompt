@@ -1,3 +1,23 @@
+Uai Prompt IA alpha.9 — 19/12/2026
+PASS: CoreTest, SubtitleTest e PromptV2Test atualizado para o formato direto. Verificação do exemplo Louro:
+- abertura literal de imagem; descrição do senhor/Louro, voz preservada, rótulos minúsculos;
+- fala exata situada entre o bloco 0–7s e 7–8s, sem duplicação;
+- falante único, silêncio do outro personagem, plano conjunto final e sem recriação;
+- prompt colado permanece literal, regra final acrescentada uma vez;
+- tempos ambíguos não recebem associação inventada; câmera explícita mantém prioridade durante a ação, regra final continua;
+- exemplo interno inglês, continuidade e legendas, modo texto sem imagem;
+- classificador/serialização, formatos de legendas, CI e release simulados com versão 9.
+PASS: análise sintática de 9 fontes Java, XML, comparação byte a byte do classificador, base de treinamento, manifesto e workflow com alpha.8.
+PENDENTE: compilação Android, instalação e inspeção de tela por ausência de SDK/Gradle.
+Teste em aparelho:
+1. Atualizar alpha.8, abrir resultado antigo e confirmar regeneração no formato direto (inglês/compacto por padrão).
+2. Abrir Criar, tocar Exemplo: senhor e Louro, confirmar. Conferir a fala, os intervalos e a última instrução. Copiar e comparar com EXEMPLO_PROMPT_ALPHA9.txt.
+3. Alterar idioma, câmera, referência de imagem, continuidade e detalhes; confirmar que cópia fica bloqueada até nova geração.
+4. Colar prompt pronto na ideia, gerar e confirmar regra de último quadro sem duplicação. Conferir aviso de campos separados ignorados.
+5. Gerar Flow a partir de legenda, conferir os tempos e a regra final. Verificar os outros formatos.
+6. Executar CI, instalar APK e validar o resultado real em um clipe com dois personagens no Flow.
+
+--- Histórico ---
 Uai Prompt IA alpha.8 — 19/12/2026
 PASS: CoreTest (classificador, formato de pesos, exemplos, composição e preservação de fonte).
 PASS: SubtitleTest (leitura, tempos relativos, integridade, divisão, formatos e limites).
