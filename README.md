@@ -1,6 +1,20 @@
-# Uai Prompt IA — 0.1.0-alpha.6
+# Uai Prompt IA — 0.1.0-alpha.7
 
 Protótipo Android de IA especializada na composição de prompts para Google Flow. Criado do zero, sem modelo pré-treinado, sem API, sem permissões de internet e sem bibliotecas de aprendizado de máquina.
+
+## Novidades alpha.7 — 19/12/2026
+
+Redesign nativo leve sobre a alpha.6. Sistema visual compartilhado em `StudioUi.java`, tema escuro azul-marinho, destaque violeta/azul, cartões, ícones vetoriais nativos e navegação inferior persistente.
+
+- **Início:** acesso à criação, detalhes da cena, central de legendas, exemplos e modelo local. O último prompt vem do rascunho real; não há histórico fictício.
+- **Criar:** ideia livre, geração automática, exemplos, nova ideia, detalhes expansíveis e tom manual/treinamento.
+- **Resultado:** cópia visível no início da tela; a cópia fica indisponível após alterações até gerar um novo prompt.
+- **Modelo:** informações reais do classificador e importação/exportação dos pesos originais.
+- **Central de legendas:** etapas Importar → Planejar → Criar → Resultado. A análise bem-sucedida leva ao planejamento; a geração bem-sucedida leva ao resultado. Ações de copiar, compartilhar e salvar ficam acima da prévia longa.
+
+Nenhuma biblioteca, permissão de Internet, WebView, peso neural ou formato de arquivo novo foi adicionado. O motor Java foi preservado byte a byte. A referência visual gerada é conceitual: os menus implementados correspondem aos recursos existentes; gerenciamento de personagens e histórico de múltiplos prompts ainda não foram adicionados.
+
+Versão 0.1.0-alpha.7, versionCode 7, SDK/target 36. Pipeline do APK individual preservado e teste simulado de release atualizado. Os testes do núcleo e scripts passaram; também foi feita análise sintática Java e XML. Ainda não houve compilação Android nem teste visual em aparelho/emulador.
 
 ## Novidades alpha.6 — 19/12/2026
 
@@ -48,7 +62,7 @@ Fonte do espelho: https://docs.cloud.google.com/docs/buildpacks/java?hl=pt. A re
 ## Como testar
 
 1. Abra o projeto no Android Studio com JDK 17, Android SDK 36 e Gradle 8.13 (plugin Android 8.13.2). Ou envie **o conteúdo completo da pasta** para a raiz de um repositório GitHub, incluindo `.github`.
-2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.6` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
+2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.7` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
 3. Instale o APK debug gerado. Abra o aplicativo; na primeira execução ele cria e treina os pesos locais. Descreva sua ideia, peça uma sugestão, ajuste o tom e gere o prompt. Use Ensinar para corrigir o classificador. Exporte os pesos para fazer backup.
 4. Para testar apenas o núcleo em um computador com JDK: `bash tests/run.sh`.
 5. Para compilar localmente, instale o Gradle 8.13 e SDK 36, configure `ANDROID_HOME`/`local.properties` e rode `gradle :app:assembleDebug`. Não há Gradle wrapper incluído; o CI provisiona Gradle.

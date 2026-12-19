@@ -1,3 +1,9 @@
+Uai Prompt IA 0.1.0-alpha.7 / versionCode 7 — 19/12/2026
+Base real: UaiPromptIA-0.1.0-alpha.6(1).zip (alpha.6).
+Redesign: tema escuro azul/violeta, dashboard e cartões, ícones nativos, páginas Início/Criar/Resultado/Modelo, detalhes de cena expansíveis, atalhos, últimos dados reais do rascunho. Central de legendas dividida em Importar/Planejar/Criar/Resultado. Cópia do prompt fica bloqueada quando a cena ou tom muda. Motor e formato de pesos idênticos à alpha.6; nenhuma dependência ou permissão acrescentada. SDK 36 e workflow APK individual preservados.
+Testes Java e scripts de CI/Release passaram; validação sintática Java e XML passou. APK e avaliação visual física pendentes por falta de Android SDK/Gradle. Próxima etapa: executar workflow, instalar e verificar a interface em telas pequenas e com teclado aberto. Não se acrescentou gerenciador de personagens ou histórico múltiplo nesta versão.
+
+--- Histórico ---
 Uai Prompt IA 0.1.0-alpha.6 / versionCode 6 — 19/12/2026
 Base real: UaiPromptIA-0.1.0-alpha.5.zip
 Novidades: SubtitleEngine (Java puro reutilizável) e SubtitleActivity (tela Android).
