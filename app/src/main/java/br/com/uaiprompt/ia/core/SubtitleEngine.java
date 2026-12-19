@@ -108,30 +108,39 @@ public final class SubtitleEngine {
     }
     public static String label(Segment s){return s.timed()?stamp(s.start)+" – "+stamp(s.end):"Texto sem tempos";}
     public static String render(Segment clip,int index,int style,int format,int tone,String context){
+        return render(clip,index,style,format,tone,context,PromptEngine.Options.defaults());
+    }
+    public static String render(Segment clip,int index,int style,int format,int tone,String context,PromptEngine.Options opts){
         if(style<0||style>=STYLES.length||format<0||format>=FORMATS.length||tone<0||tone>=TinyModel.OUTPUT)
             throw new IllegalArgumentException("Configuração inválida.");
         if(format==4)return clip.transcript();
         if(format==3)return caption(clip.transcript(),tone);
-        StringBuilder b=new StringBuilder(format==0?"PROMPT PARA FLOW\n":format==1?"PROMPT PARA IMAGEM DE REFERÊNCIA 9:16\n":"PROMPT PARA QUADRINHOS 9:16\n");
+        if(format==0){
+            StringBuilder transcript=new StringBuilder();
+            for(Cue c:clip.cues){if(transcript.length()>0)transcript.append('\n');if(c.timed())transcript.append('[').append(stamp(c.start-clip.start)).append(" – ").append(stamp(c.end-clip.start)).append("] ");transcript.append(c.text);}
+            String[] enStyles={"Photorealistic","3D animation","Cartoon","Comic book"};
+            PromptEngine.Options actual=new PromptEngine.Options(opts.english,opts.compact,opts.cameraMode,opts.continuation||index>0);
+            return PromptEngine.renderTranscript(transcript.toString(),clip.transcript(),context,opts.english?enStyles[style]:STYLES[style],tone,actual);
+        }
+        StringBuilder b=new StringBuilder(format==1?"PROMPT PARA IMAGEM DE REFERÊNCIA 9:16\n":"PROMPT PARA QUADRINHOS 9:16\n");
         b.append("\nEstilo visual: ").append(STYLES[style]).append('\n');
         if(tone!=0)b.append("Tom sugerido: ").append(TinyModel.LABELS[tone]).append('\n');
         if(context!=null&&!context.trim().isEmpty())b.append("Referência visual fornecida: ").append(context.trim()).append('\n');
         if(index>0)b.append("Continuidade: começar exatamente do último quadro aprovado; preservar personagens, roupas, posições, expressões, iluminação, objetos e cenário.\n");
-        b.append("\n").append(format==0?"Transcrição de referência em ordem (não inferir ações ou identificar vozes sem confirmação):":format==1?"Use este trecho como referência narrativa para uma imagem, sem atribuir características ausentes:":"Organize os acontecimentos em quadros cronológicos, sem inventar falas:").append('\n');
+        b.append("\n").append(format==1?"Use este trecho como referência narrativa para uma imagem, sem atribuir características ausentes:":"Organize os acontecimentos em quadros cronológicos, sem inventar falas:").append('\n');
         for(Cue c:clip.cues){
-            if(format==0&&c.timed())b.append('[').append(stamp(c.start-clip.start)).append(" – ").append(stamp(c.end-clip.start)).append("] ");
             b.append(c.text).append('\n');
         }
-        if(format==0)b.append("\nEstado inicial, ações visíveis e estado final: seguir a referência visual confirmada. Preservar as falas na ordem e no idioma original. Não acrescentar música, novos diálogos ou personagens. Não especificar orientação nem duração total.");
-        else b.append("\nManter coerência visual e usar somente detalhes confirmados; não inventar aparência, cenário ou falas.");
+        b.append("\nManter coerência visual e usar somente detalhes confirmados; não inventar aparência, cenário ou falas.");
         return b.toString();
     }
-    public static String renderPackage(List<Segment> clips,int style,int format,int tone,String context){
+    public static String renderPackage(List<Segment> clips,int style,int format,int tone,String context){return renderPackage(clips,style,format,tone,context,PromptEngine.Options.defaults());}
+    public static String renderPackage(List<Segment> clips,int style,int format,int tone,String context,PromptEngine.Options opts){
         if(clips.isEmpty()||clips.size()>50)throw new IllegalArgumentException("Selecione uma história com até 50 clipes.");
         if(format<0||format>2)throw new IllegalArgumentException("O pacote aceita Flow, imagens ou quadrinhos.");
         StringBuilder b=new StringBuilder();
         for(int i=0;i<clips.size();i++){
-            b.append("=== CLIPE ").append(i+1).append(" ===\n").append(render(clips.get(i),i,style,format,tone,context)).append("\n\n");
+            b.append(opts.english&&format==0?"=== CLIP ":"=== CLIPE ").append(i+1).append(" ===\n").append(render(clips.get(i),i,style,format,tone,context,opts)).append("\n\n");
             if(b.length()>100000)throw new IllegalArgumentException("Pacote muito longo. Gere clipes separados.");
         }
         return b.toString();

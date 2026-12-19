@@ -1,3 +1,10 @@
+Uai Prompt IA 0.1.0-alpha.8 / versionCode 8 — 19/12/2026
+Base real: UaiPromptIA-0.1.0-alpha.7.zip.
+PromptEngine v2: instruções cinematográficas e compactas, PT/EN (texto original preservado), ordem de rótulos de fala e câmera por falante, vozes específicas, continuidade explícita, organização de roteiro rotulado, verificação de campos pendentes. Integração também no Flow da central de legendas. Outros formatos preservados. O modelo neural e formato de pesos permanecem iguais; a composição é determinística, não LLM.
+Rascunho compatível com alpha.7: vozes no novo campo 8; idioma, modo, câmera e continuidade salvos; resultados desatualizados protegidos contra cópia. SDK 36, workflow APK individual e Release preservados.
+Testes: CoreTest, SubtitleTest, PromptV2Test, scripts CI/Release, parse Java/XML aprovados. Compilação Android e instalação pendentes (ambiente sem SDK/Gradle). Próxima etapa: executar workflow, testar a tela real em aparelho simples, comparar saídas do Flow e evoluir corpus sem alterar diálogos.
+
+--- Histórico ---
 Uai Prompt IA 0.1.0-alpha.7 / versionCode 7 — 19/12/2026
 Base real: UaiPromptIA-0.1.0-alpha.6(1).zip (alpha.6).
 Redesign: tema escuro azul/violeta, dashboard e cartões, ícones nativos, páginas Início/Criar/Resultado/Modelo, detalhes de cena expansíveis, atalhos, últimos dados reais do rascunho. Central de legendas dividida em Importar/Planejar/Criar/Resultado. Cópia do prompt fica bloqueada quando a cena ou tom muda. Motor e formato de pesos idênticos à alpha.6; nenhuma dependência ou permissão acrescentada. SDK 36 e workflow APK individual preservados.

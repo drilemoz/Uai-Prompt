@@ -11,3 +11,4 @@ fi
 "${compiler[@]}" -encoding UTF-8 -d "$BUILD" app/src/main/java/br/com/uaiprompt/ia/core/*.java tests/*Test.java
 java -cp "$BUILD" CoreTest
 java -cp "$BUILD" SubtitleTest
+java -cp "$BUILD" PromptV2Test

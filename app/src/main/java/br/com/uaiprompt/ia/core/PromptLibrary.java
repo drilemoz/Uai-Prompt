@@ -20,9 +20,19 @@ public final class PromptLibrary {
         {"4","Um cachorro corre e brinca no jardim.","O cachorro está parado junto à grama.","Cachorro caramelo adulto.","Jardim cercado, luz natural.","Ele corre atrás de uma bola, para junto dela e abana a cauda.","","Plano aberto acompanhando o movimento.","O cachorro permanece junto à bola."},
         {"4","Um pássaro voa e pousa em um galho.","O pássaro está em voo.","Pequeno pássaro de plumagem verde.","Árvore em um jardim, luz suave.","O pássaro aproxima-se do galho, pousa e recolhe as asas.","","Acompanhamento suave até o pouso.","O pássaro permanece pousado no galho."}
     };
+    private static final String[] VOICES={
+        "Médico: voz masculina adulta, natural e descontraída. Paciente: voz feminina adulta, tranquila. Ambos com português brasileiro.",
+        "Robô: voz sintética clara, amigável, com leve sotaque mineiro; mantenha timbre e ritmo constantes.",
+        "Primeiro: voz masculina adulta, natural, sotaque do interior de Minas. Segundo: voz masculina adulta, bem-humorada, sotaque do interior de Minas.",
+        "","","","","","",
+        "Vizinho: voz adulta, casual. Vizinha: voz adulta, natural e clara.",
+        "Visitante: voz adulta curiosa. Robô: voz sintética clara, ritmo didático.",
+        "Ciclista 1: voz adulta, ritmo tranquilo. Ciclista 2: voz adulta, natural.",
+        "","",""
+    };
     public static int size(){return DATA.length;}
     public static int tone(int i){return Integer.parseInt(DATA[i][0]);}
-    public static PromptEngine.Scene scene(int i){String[] a=DATA[i];PromptEngine.Scene s=new PromptEngine.Scene();s.idea=a[1];s.initial=a[2];s.people=a[3];s.location=a[4];s.actions=a[5];s.dialogue=a[6];s.camera=a[7];s.end=a[8];return s;}
+    public static PromptEngine.Scene scene(int i){String[] a=DATA[i];PromptEngine.Scene s=new PromptEngine.Scene();s.idea=a[1];s.initial=a[2];s.people=a[3];s.location=a[4];s.actions=a[5];s.dialogue=a[6];s.camera=a[7];s.end=a[8];s.voices=VOICES[i];return s;}
     public static void train(TinyModel m,int epochs){for(int e=0;e<epochs;e++)for(int i=0;i<size();i++)m.train(scene(i).classifierText(),tone(i),.08f);}
     /** Low scores do not justify imposing a tone; neutral is the fallback. */
     public static int automaticTone(TinyModel m,PromptEngine.Scene s){float[] p=m.predict(s.classifierText());int k=TinyModel.best(p);return p[k]>=.55f?k:0;}

@@ -1,3 +1,19 @@
+Uai Prompt IA alpha.8 — 19/12/2026
+PASS: CoreTest (classificador, formato de pesos, exemplos, composição e preservação de fonte).
+PASS: SubtitleTest (leitura, tempos relativos, integridade, divisão, formatos e limites).
+PASS: PromptV2Test (PT/EN, compacto sem cortar fonte, câmera por falante, câmera explícita prevalece, continuidade, identificação conservadora dos rótulos, vozes, revisão, organização de roteiro e conflito sem sobrescrita, legendas).
+PASS: CI-test e release-test simulados com versão alpha.8, APK individual, SHA-256 e proteções.
+PASS: análise sintática de oito fontes Java e XML. Não equivale a compilação Android.
+PENDENTE: SDK Android/Gradle indisponíveis, logo sem APK compilado e sem inspeção em aparelho nesta execução.
+Roteiro adicional para validar no Android:
+1. Atualizar alpha.7 (se assinatura compatível), conferir rascunho, modelo .uai e regeneração do prompt antigo.
+2. Colar roteiro com Personagens:, Vozes:, Falas: e Ações:. Usar Organizar e gerar; conferir campos e nomes.
+3. Selecionar foco por fala, limpar câmera explícita e gerar; conferir plano conjunto. Se câmera explícita for plano fixo, conferir prioridade.
+4. Alternar idioma, nível de detalhe, continuidade, câmera e tom; copiar somente após regeneração. Confirmar texto falado literal.
+5. Legenda SRT com falantes explícitos e trechos sem identificação. Gerar Flow nos dois idiomas e modos; comparar tempos. Confirmar outros formatos.
+6. Fechar/reabrir e conferir persistência das opções e rascunho. Executar workflow, instalar APK e validar layout com fonte ampliada e teclado.
+
+--- Histórico ---
 Uai Prompt IA alpha.7 — 19/12/2026
 PASS: testes existentes do núcleo, classificação, treinamento/serialização, biblioteca (15 exemplos), continuidade e composição.
 PASS: testes SRT/VTT/TXT, codificação, limites, pausas, clipes, saídas e falas.

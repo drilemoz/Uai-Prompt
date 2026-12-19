@@ -1,6 +1,23 @@
-# Uai Prompt IA — 0.1.0-alpha.7
+# Uai Prompt IA — 0.1.0-alpha.8
 
 Protótipo Android de IA especializada na composição de prompts para Google Flow. Criado do zero, sem modelo pré-treinado, sem API, sem permissões de internet e sem bibliotecas de aprendizado de máquina.
+
+## Novidades alpha.8 — 19/12/2026
+
+Novo compositor local de prompts cinematográficos (PromptEngine v2), sobre a interface da alpha.7.
+
+- **Gerar automaticamente:** usa o classificador de tom e organiza seções explicitamente identificadas no texto colado (Personagens, Vozes, Falas, Ações, Câmera, Estado inicial e Estado final). Também há um botão independente "Organizar roteiro colado". Campos preenchidos pelo usuário não são sobrescritos; seções conflitantes permanecem na ideia para revisão.
+- **Vozes:** campo para timbre, sotaque, ritmo e expressão por personagem; os exemplos que falam incluem descrições de voz.
+- **Falas:** indica a ordem dos rótulos reconhecidos sem repetir o texto falado. Falas sem rótulos claros não recebem identificação inventada. Em legenda, rótulos aparentes exigem confirmação.
+- **Câmera:** automático, foco no falante visível a cada fala com plano conjunto final, ou plano contínuo. Uma câmera explicitamente descrita sempre prevalece. O enquadramento final não adiciona risadas nem falas por conta própria.
+- **Continuidade:** opção de usar o último quadro aprovado como abertura exata; preserve identidades, roupas, posições, objetos, cenário e luz. O app não analisa imagens nem gera frames.
+- **Formato:** Cinematográfico ou Compacto; instruções Português ou Inglês. Inglês traduz as instruções pré-programadas, não faz tradução automática dos textos digitados. Os diálogos permanecem no idioma original.
+- **Resultado:** verificação de campos que merecem revisão, separada do prompt copiado; alteração de qualquer configuração torna o resultado anterior indisponível para cópia até nova geração.
+- **Central de legendas:** mesmas opções para Flow, com tempos relativos originais, continuidade por clipe, texto literal. Imagens, quadrinhos, descrição limitada a 100 caracteres e transcrição continuam disponíveis. Pacotes extensos podem exigir modo compacto ou clipes individuais.
+
+A composição acrescenta sugestões de interpretação, movimento e câmera sem inventar fatos. Não é um LLM, tradutor de texto livre, nem gerador de vídeo. Uma ideia vaga continua exigindo detalhes do usuário se for necessária fidelidade visual ou diálogo específico. As restrições são instruções ao modelo de vídeo e não garantem que ele as siga. O classificador, seus 98.885 parâmetros, formato de pesos, permissões e dependências permanecem iguais. A atualização mantém os índices de rascunho antigos, acrescenta voz e opções, e regenera resultados válidos do motor anterior. SDK 36, versão 0.1.0-alpha.8, versionCode 8 e workflow de APK individual mantidos.
+
+Leia EXEMPLO_PROMPT_ALPHA8.txt para uma saída real do teste do motor. Testes do núcleo, novas opções, scripts de CI e release simulada passaram. A análise Java/XML passou; falta compilação e validação Android real, pois o ambiente não possui SDK/Gradle.
 
 ## Novidades alpha.7 — 19/12/2026
 
@@ -62,7 +79,7 @@ Fonte do espelho: https://docs.cloud.google.com/docs/buildpacks/java?hl=pt. A re
 ## Como testar
 
 1. Abra o projeto no Android Studio com JDK 17, Android SDK 36 e Gradle 8.13 (plugin Android 8.13.2). Ou envie **o conteúdo completo da pasta** para a raiz de um repositório GitHub, incluindo `.github`.
-2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.7` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
+2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.8` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
 3. Instale o APK debug gerado. Abra o aplicativo; na primeira execução ele cria e treina os pesos locais. Descreva sua ideia, peça uma sugestão, ajuste o tom e gere o prompt. Use Ensinar para corrigir o classificador. Exporte os pesos para fazer backup.
 4. Para testar apenas o núcleo em um computador com JDK: `bash tests/run.sh`.
 5. Para compilar localmente, instale o Gradle 8.13 e SDK 36, configure `ANDROID_HOME`/`local.properties` e rode `gradle :app:assembleDebug`. Não há Gradle wrapper incluído; o CI provisiona Gradle.

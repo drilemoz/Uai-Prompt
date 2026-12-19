@@ -22,7 +22,7 @@ public final class SubtitleActivity extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private EditText source,context;
     private StudioUi ui;
-    private Spinner gap,target,storiesSpinner,clipsSpinner,style,format,tone;
+    private Spinner gap,target,storiesSpinner,clipsSpinner,style,format,tone,language,length,cameraMode;
     private TextView status,selection,preview;
     private Button open,analyze,generate,bundle,copy,share,save;
     private SubtitleEngine.Document doc;
@@ -59,6 +59,10 @@ public final class SubtitleActivity extends Activity {
         format=spinner(config,"Saída",SubtitleEngine.FORMATS,0);
         String[] tones=new String[TinyModel.OUTPUT+1];tones[0]="Automático (IA local)";System.arraycopy(TinyModel.LABELS,0,tones,1,TinyModel.OUTPUT);
         tone=spinner(config,"Tom",tones,0);
+        language=spinner(config,"Idioma das instruções (Flow)",PromptEngine.LANGUAGES,0);
+        length=spinner(config,"Nível de detalhe (Flow)",PromptEngine.LENGTHS,0);
+        cameraMode=spinner(config,"Câmera automática (Flow)",PromptEngine.CAMERAS,0);
+        ui.note(config,"Configurações Flow: o texto original é preservado; a referência visual informada prevalece.");
         generate=ui.button(creation,"Gerar conteúdo do clipe",true,v->generate(false));
         bundle=ui.button(creation,"Gerar pacote completo da história",false,v->generate(true));
         ui.note(creation,"Revise as falas e informe manualmente os detalhes visuais.");
@@ -76,7 +80,7 @@ public final class SubtitleActivity extends Activity {
         listen(target,()->rebuildClips());
         listen(storiesSpinner,()->rebuildClips());
         listen(clipsSpinner,()->{invalidateOutput();updateSelection();});
-        listen(style,this::invalidateOutput);listen(format,this::invalidateOutput);listen(tone,this::invalidateOutput);
+        listen(style,this::invalidateOutput);listen(format,this::invalidateOutput);listen(tone,this::invalidateOutput);listen(language,this::invalidateOutput);listen(length,this::invalidateOutput);listen(cameraMode,this::invalidateOutput);
         refresh();
     }
     private EditText field(LinearLayout r,String label,String hint,int lines,int max){EditText e=ui.field(r,label,hint,2,lines);e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(max)});return e;}
@@ -86,7 +90,7 @@ public final class SubtitleActivity extends Activity {
     private void listen(Spinner s,Runnable r){s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?> p){}public void onItemSelected(AdapterView<?> p,View v,int n,long id){Integer previous=selectionIndex.put(s,n);if(!updating&&!busy&&(previous==null||previous!=n))r.run();}});}
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     private void invalidateOutput(){output="";preview.setText("Gere novamente para atualizar o resultado.");refresh();}
-    private void refresh(){open.setEnabled(!busy);analyze.setEnabled(!busy);source.setEnabled(!busy);context.setEnabled(!busy);gap.setEnabled(!busy);target.setEnabled(!busy);storiesSpinner.setEnabled(!busy&&!stories.isEmpty());clipsSpinner.setEnabled(!busy&&!clips.isEmpty());style.setEnabled(!busy);format.setEnabled(!busy);tone.setEnabled(!busy);generate.setEnabled(!busy&&!clips.isEmpty());bundle.setEnabled(!busy&&!clips.isEmpty());boolean ready=!busy&&!output.isEmpty();copy.setEnabled(ready);share.setEnabled(ready);save.setEnabled(ready);}
+    private void refresh(){open.setEnabled(!busy);analyze.setEnabled(!busy);source.setEnabled(!busy);context.setEnabled(!busy);gap.setEnabled(!busy);target.setEnabled(!busy);storiesSpinner.setEnabled(!busy&&!stories.isEmpty());clipsSpinner.setEnabled(!busy&&!clips.isEmpty());style.setEnabled(!busy);format.setEnabled(!busy);tone.setEnabled(!busy);boolean flow=!busy&&format.getSelectedItemPosition()==0;language.setEnabled(flow);length.setEnabled(flow);cameraMode.setEnabled(flow);generate.setEnabled(!busy&&!clips.isEmpty());bundle.setEnabled(!busy&&!clips.isEmpty());boolean ready=!busy&&!output.isEmpty();copy.setEnabled(ready);share.setEnabled(ready);save.setEnabled(ready);}
     private void setBusy(boolean b,String s){busy=b;status.setText(s);refresh();}
     private void analyze(){
         if(busy)return;String value=source.getText().toString();setBusy(true,"Analisando blocos…");
@@ -115,10 +119,11 @@ public final class SubtitleActivity extends Activity {
     private void generate(boolean entire){
         int index=clipsSpinner.getSelectedItemPosition();if(busy||index<0||index>=clips.size())return;
         SubtitleEngine.Segment clip=clips.get(index);int st=style.getSelectedItemPosition(),f=format.getSelectedItemPosition(),t=tone.getSelectedItemPosition();String ref=context.getText().toString();List<SubtitleEngine.Segment> selected=new ArrayList<>(clips);String classificationText=entire?stories.get(storiesSpinner.getSelectedItemPosition()).transcript():clip.transcript();if(entire&&f>2){toast("Selecione Flow, imagem ou quadrinhos para o pacote.");return;}
+        PromptEngine.Options opts=new PromptEngine.Options(language.getSelectedItemPosition()==1,length.getSelectedItemPosition()==1,Math.max(0,cameraMode.getSelectedItemPosition()),false);
         setBusy(true,"Gerando conteúdo local…");worker.execute(()->{try{
             int chosen=Math.max(0,t-1);String note="";
             if(t==0){try(InputStream in=new android.util.AtomicFile(new File(getFilesDir(),"model.uai")).openRead()){TinyModel m=TinyModel.read(in);PromptEngine.Scene scene=new PromptEngine.Scene();scene.dialogue=classificationText;chosen=PromptLibrary.automaticTone(m,scene);}catch(IOException e){note=" • modelo indisponível, tom neutro";}}
-            String value=entire?SubtitleEngine.renderPackage(selected,st,f,chosen,ref):SubtitleEngine.render(clip,index,st,f,chosen,ref);String msg="Resultado pronto • "+TinyModel.LABELS[chosen]+note;
+            String value=entire?SubtitleEngine.renderPackage(selected,st,f,chosen,ref,opts):SubtitleEngine.render(clip,index,st,f,chosen,ref,opts);String msg="Resultado pronto • "+TinyModel.LABELS[chosen]+note;
             runOnUiThread(()->{if(isDestroyed())return;output=value;preview.setText(value.length()>12000?value.substring(0,12000)+"\n… (prévia limitada; copie ou salve o texto completo)":value);setBusy(false,msg);ui.show(3);ui.scrollTop();});
         }catch(Exception e){fail(e.getMessage());}});
     }
