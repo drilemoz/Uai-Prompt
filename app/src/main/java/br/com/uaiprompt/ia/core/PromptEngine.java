@@ -6,7 +6,7 @@ import java.util.regex.*;
 /** Local, deterministic video prompt compiler. Source facts and speech remain literal. */
 public final class PromptEngine {
     private PromptEngine(){}
-    public static final int ENGINE_VERSION=3;
+    public static final int ENGINE_VERSION=4;
     public static final String[] LANGUAGES={"Português","Instruções em inglês (texto original)"};
     public static final String[] LENGTHS={"Cinematográfico","Compacto"};
     public static final String[] CAMERAS={"Automático / conforme a cena","Foco em cada fala + plano conjunto final","Plano contínuo (sem cortes)"};
@@ -18,13 +18,15 @@ public final class PromptEngine {
     public static final class Options {
         public final boolean english,compact,continuation,referenceImage;
         public final int cameraMode;
+        public final VideoProfile profile;
         public Options(boolean english,boolean compact,int cameraMode,boolean continuation){this(english,compact,cameraMode,continuation,true);}
-        public Options(boolean english,boolean compact,int cameraMode,boolean continuation,boolean referenceImage){
+        public Options(boolean english,boolean compact,int cameraMode,boolean continuation,boolean referenceImage){this(english,compact,cameraMode,continuation,referenceImage,VideoProfile.FLOW);}
+        public Options(boolean english,boolean compact,int cameraMode,boolean continuation,boolean referenceImage,VideoProfile profile){
             if(cameraMode<0||cameraMode>=CAMERAS.length)throw new IllegalArgumentException("Modo de câmera inválido.");
-            this.english=english;this.compact=compact;this.cameraMode=cameraMode;this.continuation=continuation;this.referenceImage=referenceImage;
+            this.english=english;this.compact=compact;this.cameraMode=cameraMode;this.continuation=continuation;this.referenceImage=referenceImage;this.profile=Objects.requireNonNull(profile);
         }
         public static Options defaults(){return new Options(false,false,0,false);}
-        public int key(){return (english?1:0)|(compact?2:0)|(continuation?4:0)|(cameraMode<<3)|(referenceImage?32:0);}
+        public int key(){return (english?1:0)|(compact?2:0)|(continuation?4:0)|(cameraMode<<3)|(referenceImage?32:0)|(profile.ordinal()<<6);}
     }
     private static String str(String v){return v==null?"":v;}
     private static boolean has(String v){return !str(v).trim().isEmpty();}
@@ -39,7 +41,10 @@ public final class PromptEngine {
     /** Non-generative checks, kept outside the copied prompt. These are suggestions, not validation of the video. */
     public static List<String> review(Scene s,Options o){
         List<String> notes=new ArrayList<>();
-        if(DirectPrompt.pasted(s.idea)){notes.add("Prompt pronto colado: preservado no idioma original; o plano conjunto final foi acrescentado.");if(has(s.actions)||has(s.dialogue)||has(s.people))notes.add("Os campos separados não entram no modo de prompt pronto. Revise o texto colado.");return Collections.unmodifiableList(notes);}
+        if(DirectPrompt.pasted(s.idea)){notes.add("Prompt pronto colado: preservado no idioma original; o plano conjunto final foi acrescentado.");if(has(s.actions)||has(s.dialogue)||has(s.people))notes.add("Os campos separados não entram no modo de prompt pronto. Revise o texto colado.");if(o.profile!=VideoProfile.FLOW)notes.add("O perfil não reescreve prompts prontos colados; para adaptar a estrutura, separe as seções nos campos.");return Collections.unmodifiableList(notes);}
+        if(o.profile!=VideoProfile.FLOW)notes.add(o.profile.label+": "+o.profile.tip);
+        if(o.profile==VideoProfile.RUNWAY&&has(s.dialogue))notes.add("O diálogo literal fica como roteiro; confira áudio e sincronização labial na ferramenta de áudio, não apenas no Gen-4.");
+        if((o.profile==VideoProfile.RUNWAY||o.profile==VideoProfile.KLING)&&!o.referenceImage&&!o.continuation)notes.add("Este perfil prioriza imagem para vídeo; para texto puro, confira o modo disponível no gerador.");
         if(!has(s.people))notes.add("Se houver personagens, descreva aparência, roupa e posição.");
         if(has(s.dialogue)&&speakers(s.dialogue).isEmpty())notes.add("Falas sem rótulos claros. Revise os nomes no formato Nome: fala.");
         if(DirectPrompt.ambiguousTimeline(s.actions,s.dialogue))notes.add("Tempos e falas não correspondem de forma inequívoca. Indique o nome do falante em cada intervalo; o motor não inventa a distribuição.");

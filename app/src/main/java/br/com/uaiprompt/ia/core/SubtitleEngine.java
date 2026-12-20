@@ -11,7 +11,7 @@ public final class SubtitleEngine {
     private SubtitleEngine(){}
     public static final int MAX_BYTES=256*1024, MAX_CUES=3000, MAX_CUE_CHARS=4096;
     public static final String[] STYLES={"Ultra-realista","Animação 3D","Cartoon","Quadrinhos"};
-    public static final String[] FORMATS={"Flow","Imagem de referência","Quadrinhos","Descrição + hashtags (100 caracteres)","Transcrição"};
+    public static final String[] FORMATS={"Prompt de vídeo","Imagem de referência","Quadrinhos","Descrição + hashtags (100 caracteres)","Transcrição"};
     private static final Pattern TIME=Pattern.compile("^\\s*((?:\\d{1,4}:)?\\d{2}:\\d{2}[,.]\\d{3})\\s*-->\\s*((?:\\d{1,4}:)?\\d{2}:\\d{2}[,.]\\d{3})(?:\\s+.*)?$");
     public static final class Cue {
         public final long start,end;
@@ -107,20 +107,57 @@ public final class SubtitleEngine {
         return String.format(Locale.ROOT,"%02d:%02d:%02d.%03d",ms/3600000,(ms/60000)%60,(ms/1000)%60,ms%1000);
     }
     public static String label(Segment s){return s.timed()?stamp(s.start)+" – "+stamp(s.end):"Texto sem tempos";}
+    /** A manual label applies to a whole unlabeled cue; source text remains unchanged. */
+    public static String validateSpeaker(Cue cue,String name){
+        String n=name==null?"":name.trim().toLowerCase(Locale.ROOT);
+        if(n.isEmpty())throw new IllegalArgumentException("Informe o nome do falante.");
+        List<String> label=PromptEngine.speakers(n+": fala");
+        if(label.size()!=1||!label.get(0).equals(n))throw new IllegalArgumentException("Nome inválido. Use apenas um nome ou rótulo simples.");
+        int dashed=0;
+        for(String line:cue.text.split("\r?\n")){
+            if(!PromptEngine.speakers(line).isEmpty())throw new IllegalArgumentException("Este bloco já tem falante identificado. Corrija a identificação no texto original.");
+            if(line.trim().matches("^[-–—]\s+.*"))dashed++;
+        }
+        if(dashed>1)throw new IllegalArgumentException("O bloco parece conter falas alternadas. Divida no SRT antes de escolher um falante.");
+        return n;
+    }
+    public static String cueText(Cue c,Map<Cue,String> assignments){
+        String name=assignments==null?null:assignments.get(c);
+        return name==null||name.trim().isEmpty()?c.text:validateSpeaker(c,name)+": "+c.text;
+    }
     public static String render(Segment clip,int index,int style,int format,int tone,String context){
         return render(clip,index,style,format,tone,context,PromptEngine.Options.defaults());
     }
     public static String render(Segment clip,int index,int style,int format,int tone,String context,PromptEngine.Options opts){
+        return render(clip,index,style,format,tone,context,opts,Collections.emptyMap());
+    }
+    public static String render(Segment clip,int index,int style,int format,int tone,String context,PromptEngine.Options opts,Map<Cue,String> assignments){
         if(style<0||style>=STYLES.length||format<0||format>=FORMATS.length||tone<0||tone>=TinyModel.OUTPUT)
             throw new IllegalArgumentException("Configuração inválida.");
         if(format==4)return clip.transcript();
         if(format==3)return caption(clip.transcript(),tone);
         if(format==0){
-            StringBuilder transcript=new StringBuilder();
-            for(Cue c:clip.cues){if(transcript.length()>0)transcript.append('\n');if(c.timed())transcript.append('[').append(stamp(c.start-clip.start)).append(" – ").append(stamp(c.end-clip.start)).append("] ");transcript.append(c.text);}
+            StringBuilder transcript=new StringBuilder(),plain=new StringBuilder();
+            long priorEnd=-1;
+            for(int i=0;i<clip.cues.size();i++){
+                Cue c=clip.cues.get(i);
+                boolean overlap=c.timed()&&(priorEnd>c.start||(i+1<clip.cues.size()&&clip.cues.get(i+1).start<c.end));
+                priorEnd=Math.max(priorEnd,c.end);
+                if(transcript.length()>0)transcript.append('\n');
+                if(plain.length()>0)plain.append('\n');
+                if(c.timed())transcript.append('[').append(stamp(c.start-clip.start)).append(" – ").append(stamp(c.end-clip.start)).append("] ");
+                String text=cueText(c,assignments);transcript.append(text);plain.append(text);
+                String confirmed=assignments==null?null:assignments.get(c);
+                if(confirmed!=null&&!confirmed.trim().isEmpty()){
+                    String name=validateSpeaker(c,confirmed);
+                    transcript.append("\n").append(overlap?
+                        (opts.english?name+" delivers this cue only. Preserve the overlap explicitly present in the source.":name+" pronuncia somente este bloco. Preserve a sobreposição explícita da fonte."):
+                        (opts.english?"Only "+name+" speaks this line. All other characters remain silent.":"Somente "+name+" fala esta linha. Os demais personagens ficam em silêncio."));
+                }
+            }
             String[] enStyles={"Photorealistic","3D animation","Cartoon","Comic book"};
-            PromptEngine.Options actual=new PromptEngine.Options(opts.english,opts.compact,opts.cameraMode,opts.continuation||index>0,opts.referenceImage);
-            return PromptEngine.renderTranscript(transcript.toString(),clip.transcript(),context,opts.english?enStyles[style]:STYLES[style],tone,actual);
+            PromptEngine.Options actual=new PromptEngine.Options(opts.english,opts.compact,opts.cameraMode,opts.continuation||index>0,opts.referenceImage,opts.profile);
+            return PromptEngine.renderTranscript(transcript.toString(),plain.toString(),context,opts.english?enStyles[style]:STYLES[style],tone,actual);
         }
         StringBuilder b=new StringBuilder(format==1?"PROMPT PARA IMAGEM DE REFERÊNCIA 9:16\n":"PROMPT PARA QUADRINHOS 9:16\n");
         b.append("\nEstilo visual: ").append(STYLES[style]).append('\n');
@@ -136,11 +173,14 @@ public final class SubtitleEngine {
     }
     public static String renderPackage(List<Segment> clips,int style,int format,int tone,String context){return renderPackage(clips,style,format,tone,context,PromptEngine.Options.defaults());}
     public static String renderPackage(List<Segment> clips,int style,int format,int tone,String context,PromptEngine.Options opts){
+        return renderPackage(clips,style,format,tone,context,opts,Collections.emptyMap());
+    }
+    public static String renderPackage(List<Segment> clips,int style,int format,int tone,String context,PromptEngine.Options opts,Map<Cue,String> assignments){
         if(clips.isEmpty()||clips.size()>50)throw new IllegalArgumentException("Selecione uma história com até 50 clipes.");
-        if(format<0||format>2)throw new IllegalArgumentException("O pacote aceita Flow, imagens ou quadrinhos.");
+        if(format<0||format>2)throw new IllegalArgumentException("O pacote aceita vídeo, imagens ou quadrinhos.");
         StringBuilder b=new StringBuilder();
         for(int i=0;i<clips.size();i++){
-            b.append(opts.english&&format==0?"=== CLIP ":"=== CLIPE ").append(i+1).append(" ===\n").append(render(clips.get(i),i,style,format,tone,context,opts)).append("\n\n");
+            b.append(opts.english&&format==0?"=== CLIP ":"=== CLIPE ").append(i+1).append(" ===\n").append(render(clips.get(i),i,style,format,tone,context,opts,assignments)).append("\n\n");
             if(b.length()>100000)throw new IllegalArgumentException("Pacote muito longo. Gere clipes separados.");
         }
         return b.toString();

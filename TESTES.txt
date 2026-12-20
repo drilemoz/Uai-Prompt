@@ -1,3 +1,18 @@
+Uai Prompt IA alpha.10 — 19/12/2026
+PASS: CoreTest, SubtitleTest, PromptV2Test (regressões já existentes).
+PASS: TakePlannerTest — divisões explícitas, perfil reaproveitado, abertura de continuidade, estado anterior somente no quadro inicial, isolamento de falas, tempos fornecidos, pacote, limites e roundtrip de projeto Unicode/configurações.
+PASS: SpeakerReviewTest — atribuição manual, remoção, tempos relativos, original preservado, pacote, rejeição de rótulos ambíguos, sobreposição explícita e planejamento de 10s.
+PASS: scripts CI/Release simulados, versão 10, APK individual e SHA-256.
+PASS: análise sintática de 12 fontes Java, XML e comparação byte a byte do núcleo neural/DirectPrompt/workflow.
+PENDENTE: compilação Android, instalação, visual e testes manuais no celular (sem SDK/Gradle).
+Roteiro manual:
+1. Início → Estúdio de takes → carregar exemplo; planejar, gerar, verificar 2 prompts e cópia individual; salvar TXT.
+2. Salvar projeto por nome, fechar/reabrir, abrir salvo, testar substituição confirmada, novo rascunho, exclusão com confirmação. Conferir campos e opções.
+3. Alterar script/perfil e verificar que resultado antigo não pode ser copiado.
+4. Central de legendas: selecionar alvo 10s; em bloco sem rótulo confirmar falante; gerar, verificar tempo e fala original; gerar próximo/anterior; remover confirmação e regenerar.
+5. Conferir outros formatos, ausência de permissão INTERNET e APK individual no CI.
+
+--- Histórico ---
 Uai Prompt IA alpha.9 — 19/12/2026
 PASS: CoreTest, SubtitleTest e PromptV2Test atualizado para o formato direto. Verificação do exemplo Louro:
 - abertura literal de imagem; descrição do senhor/Louro, voz preservada, rótulos minúsculos;
@@ -52,3 +67,12 @@ Roteiro de teste manual:
 5. Importar legenda, analisar, escolher história/clipe, gerar e confirmar passagem de etapas, copiar/salvar/compartilhar.
 6. Exportar/importar pesos; fechar/reabrir e conferir rascunho, resultado e pesos.
 7. Validar APK individual via CI e confirmar que não há permissão INTERNET.
+
+--- 0.1.0-alpha.11 ---
+PASS: seis grupos de testes Java (CoreTest, SubtitleTest, PromptV2Test, TakePlannerTest, SpeakerReviewTest, VideoProfileTest).
+PASS: cinco perfis distintos, chaves de cache, compatibilidade de projetos antigos, preservação de falas, tempos, referência e quadro conjunto; propagação em takes e legendas.
+PASS: 13 fontes Java analisadas sintaticamente (sem SDK Android).
+PASS: XML Android e scripts simulados de CI e Release (APK individual/sha256; versão 0.1.0-alpha.11).
+PASS: TinyModel, SeedData, manifesto e workflow preservados byte a byte.
+PENDENTE: compilação APK Android real, inspeção visual no dispositivo e teste dos prompts em geradores externos. SDK Android/Gradle não disponíveis neste ambiente.
+Amostras reais da saída em EXEMPLOS-PERFIS.txt.

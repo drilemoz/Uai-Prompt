@@ -1,6 +1,39 @@
-# Uai Prompt IA — 0.1.0-alpha.9
+# Uai Prompt IA — 0.1.0-alpha.10
 
 Protótipo Android de IA especializada na composição de prompts para Google Flow. Criado do zero, sem modelo pré-treinado, sem API, sem permissões de internet e sem bibliotecas de aprendizado de máquina.
+
+## Novidades alpha.10 — 19/12/2026
+
+Estúdio de takes e revisão de falantes, usando a mesma interface nativa e compositor direto da alpha.9.
+
+### Estúdio de takes
+Abra **Início → Estúdio de takes**. Defina uma vez o elenco, as vozes e o cenário compartilhados. Depois cole um roteiro com divisões explícitas:
+
+```
+TAKE 1: Pergunta
+Ações: 0–7s: senhor asks. 7–8s: senhor waits.
+Falas: senhor: Tudo bem, Louro?
+Estado final: Both remain in their original positions, silent.
+
+TAKE 2: Resposta
+Ações: louro replies. Both laugh after the reply.
+Falas: louro: Uai, tudo ótimo!
+Estado final: Both laugh together.
+```
+
+Também aceita CLIPE, PARTE ou uma linha --- como divisão. Sem separadores, considera um único take. Não cria divisões no meio de falas nem tempos inventados. Se existir texto antes do primeiro cabeçalho TAKE, coloque esse conteúdo no perfil compartilhado ou marque-o explicitamente como take. Limites: 30 takes, 64 mil caracteres de roteiro, pacote de 180 mil caracteres. Um take pode ter campos específicos; caso sobreponham o perfil compartilhado, a revisão indica a mudança.
+
+A geração inclui a imagem exata na primeira abertura, se selecionada; os takes seguintes exigem o último quadro aprovado anterior. O estado final informado de um take passa à abertura do seguinte, somente como estado inicial se não houver um próprio. As falas não se repetem entre takes. Cada take mantém o quadro conjunto obrigatório quando houver mais de um personagem. O gerador de vídeo pode interpretar instruções de modo diferente; o app não analisa imagens nem valida o vídeo produzido.
+
+A tela permite selecionar o take, gerar todos, copiar individualmente, navegar anterior/próximo, copiar ou salvar o pacote TXT. Há um exemplo de dois takes do Louro. O rascunho é salvo localmente ao sair; até 12 projetos nomeados podem ser salvos, abertos, atualizados ou excluídos com confirmação. Os resultados são regenerados quando abrir um projeto; não há armazenamento de imagens nem nuvem.
+
+### Central de legendas
+- Durações-alvo de 4, 6, 8, 10, 12 e 16 segundos. Blocos longos ou sobrepostos ficam intactos, com aviso.
+- Em Planejar, escolha o bloco que não tem falante e confirme manualmente um nome. O Flow recebe a identificação e a restrição de fala isolada, mantendo o tempo e o texto original. Se houver sobreposição explícita, não se força silêncio contraditório. Blocos já rotulados ou aparentemente com múltiplas falas exigem revisão do texto. A confirmação pertence à sessão/documento atual e não modifica a legenda.
+- Na tela Resultado, gere diretamente o clipe anterior/próximo. A cópia e a exportação preservam a saída inteira.
+- Imagens, quadrinhos, transcrição e descrição limitada continuam disponíveis.
+
+Sem dependências novas ou Internet. Núcleo neural de 98.885 parâmetros, pesos, exemplos anteriores e workflow preservados. SDK 36, versionCode 10. Testes Java/CI/Release e análise sintática/XML aprovados; APK e interface em aparelho continuam pendentes neste ambiente sem SDK/Gradle.
 
 ## Novidades alpha.9 — 19/12/2026
 
@@ -93,7 +126,7 @@ Fonte do espelho: https://docs.cloud.google.com/docs/buildpacks/java?hl=pt. A re
 ## Como testar
 
 1. Abra o projeto no Android Studio com JDK 17, Android SDK 36 e Gradle 8.13 (plugin Android 8.13.2). Ou envie **o conteúdo completo da pasta** para a raiz de um repositório GitHub, incluindo `.github`.
-2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.9` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
+2. No GitHub, em Actions, execute `Testar e gerar APK`. O workflow testa o núcleo e gera os artefatos individuais `UaiPromptIA.apk` e `UaiPromptIA.apk.sha256`, sem ZIP. Os logs são disponibilizados separadamente. Na branch padrão, a execução também publica uma pré-release `v0.1.0-alpha.10` com os mesmos arquivos. Pull requests não publicam releases. Releases existentes não são sobrescritas; incremente a versão para publicar outra. O workflow foi preparado, mas não executado neste ambiente; não há APK pré-compilado no ZIP. Não são necessários secrets.
 3. Instale o APK debug gerado. Abra o aplicativo; na primeira execução ele cria e treina os pesos locais. Descreva sua ideia, peça uma sugestão, ajuste o tom e gere o prompt. Use Ensinar para corrigir o classificador. Exporte os pesos para fazer backup.
 4. Para testar apenas o núcleo em um computador com JDK: `bash tests/run.sh`.
 5. Para compilar localmente, instale o Gradle 8.13 e SDK 36, configure `ANDROID_HOME`/`local.properties` e rode `gradle :app:assembleDebug`. Não há Gradle wrapper incluído; o CI provisiona Gradle.
@@ -111,3 +144,11 @@ Próximos passos: corpus rotulado maior e separado em treino/validação/teste, 
 ## Distribuição alpha.4
 
 O APK individual utiliza upload-artifact v7 (`archive: false`) e download-artifact v8. O job de publicação usa o token automático do GitHub com `contents: write`; não exige secrets adicionais. A assinatura continua debug: o runner pode gerar outra chave a cada execução, exigindo desinstalar a versão anterior (exporte os pesos antes). Uma chave de assinatura persistente será necessária para atualizações confiáveis. A publicação depende da compilação e verificação do APK e das permissões do repositório.
+
+## 0.1.0-alpha.11 — técnicas oficiais dos geradores de vídeo
+Selecione Flow/Veo (padrão), Seedance 2.x, Kling, Runway Gen-4 ou Sora 2 antes de gerar.
+O perfil muda a estrutura, o foco em movimento, o tratamento do diálogo e instruções geradas; as falas e os intervalos do roteiro não são reescritos.
+Disponível também no Estúdio de takes e na Central de legendas. Projetos antigos continuam abrindo com o perfil Flow.
+Em Modelo > Técnicas de vídeo, consulte os guias oficiais. Consulte TECNICAS-DE-VIDEO.md para o mapa das fontes, técnicas, vocabulário e limitações.
+Não há conexão a APIs de vídeo, download de modelos ou permissões novas. No Runway Gen-4, use o texto de fala como roteiro e confira o áudio separadamente.
+Amostras da geração real dos cinco perfis para a mesma cena do senhor e do Louro: EXEMPLOS-PERFIS.txt.

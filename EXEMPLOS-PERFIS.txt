@@ -1,0 +1,132 @@
+=== Flow / Veo | Compacto ===
+
+Use the provided image as the exact opening frame. Preserve all characters, clothing, positions, objects, expressions, setting and lighting.
+
+Preserve the sunset lighting.
+
+senhor: Elderly man wearing a straw hat and blue plaid shirt. Voice: Deep, slightly raspy voice with a natural Minas Gerais accent.
+
+louro: Green parrot with yellow and blue feathers on his head.
+
+0–7s: Cut to a close-up of the senhor's face as he asks:
+
+senhor: Ô Louro, a vizinha agora tá fitness, só come salada... que que cê acha?
+
+7–8s: The senhor closes his mouth and waits for the answer.
+
+Only senhor speaks. louro remains completely silent.
+
+Naturally humorous delivery.
+
+No laughter yet.
+
+Mandatory final frame: return to a wide shot showing senhor and louro together, fully visible in the same frame. Use the exact original characters; do not recreate, duplicate or replace anyone. Preserve the specified final actions and positions; widen within the last supplied interval, if timed.
+
+No music, subtitles, additional dialogue or unrequested laughter. Do not invent characters or actions; avoid duplicates and extra limbs.
+
+=== Seedance 2.x | Compacto ===
+
+Use the provided image as the exact opening frame. Retain the same characters, clothing, opening positions, expressions, objects, setting and lighting.
+
+Preserve the sunset lighting.
+
+senhor: Elderly man wearing a straw hat and blue plaid shirt. Voice: Deep, slightly raspy voice with a natural Minas Gerais accent.
+
+louro: Green parrot with yellow and blue feathers on his head.
+
+0–7s: Cut to a close-up of the senhor's face as he asks:
+
+senhor: Ô Louro, a vizinha agora tá fitness, só come salada... que que cê acha?
+
+7–8s: The senhor closes his mouth and waits for the answer.
+
+Only senhor speaks. louro remains completely silent.
+
+Naturally humorous delivery.
+
+No laughter yet.
+
+Mandatory final frame: wide shot of senhor and louro, together and visible. Preserve their identities, final positions and actions, without duplicates or replacements; use the supplied final interval, if timed.
+
+No music, subtitles, additional dialogue or unrequested laughter. Do not invent characters or actions; avoid duplicates and extra limbs.
+
+=== Kling | Compacto ===
+
+Use the provided image as the exact opening frame. Retain the same characters, clothing, opening positions, expressions, objects, setting and lighting.
+
+Preserve the sunset lighting.
+
+senhor: Elderly man wearing a straw hat and blue plaid shirt. Voice: Deep, slightly raspy voice with a natural Minas Gerais accent.
+
+louro: Green parrot with yellow and blue feathers on his head.
+
+0–7s: Cut to a close-up of the senhor's face as he asks:
+
+senhor: Ô Louro, a vizinha agora tá fitness, só come salada... que que cê acha?
+
+7–8s: The senhor closes his mouth and waits for the answer.
+
+Only senhor speaks. louro remains completely silent.
+
+Naturally humorous delivery.
+
+No laughter yet.
+
+Mandatory final frame: wide shot of senhor and louro, together and visible. Preserve their identities, final positions and actions, without duplicates or replacements; use the supplied final interval, if timed.
+
+No music, subtitles, additional dialogue or unrequested laughter. Do not invent characters or actions; avoid duplicates and extra limbs.
+
+=== Runway Gen-4 | Compacto ===
+
+Use the provided image as the exact opening frame. Retain the same characters, clothing, opening positions, expressions, objects, setting and lighting.
+
+Preserve the sunset lighting.
+
+senhor: Elderly man wearing a straw hat and blue plaid shirt. Voice: Deep, slightly raspy voice with a natural Minas Gerais accent.
+
+louro: Green parrot with yellow and blue feathers on his head.
+
+0–7s: Cut to a close-up of the senhor's face as he asks:
+
+senhor: Ô Louro, a vizinha agora tá fitness, só come salada... que que cê acha?
+
+7–8s: The senhor closes his mouth and waits for the answer.
+
+Only senhor speaks. louro remains completely silent.
+
+No laughter yet.
+
+Mandatory final frame: wide shot of senhor and louro, together and visible, with their original identities, final positions and actions preserved within the supplied final interval, if timed.
+
+Clean frame, consistent anatomy, original cast and only the described actions. Audio: only explicitly requested speech and sounds, no music or subtitles.
+
+=== Sora 2 | Compacto ===
+
+Use the provided image as the exact opening frame. Preserve all characters, clothing, positions, objects, expressions, setting and lighting.
+
+Preserve the sunset lighting.
+
+senhor: Elderly man wearing a straw hat and blue plaid shirt. Voice: Deep, slightly raspy voice with a natural Minas Gerais accent.
+
+louro: Green parrot with yellow and blue feathers on his head.
+
+Shots and synchronized dialogue:
+
+0–7s: Cut to a close-up of the senhor's face as he asks:
+
+senhor: Ô Louro, a vizinha agora tá fitness, só come salada... que que cê acha?
+
+7–8s: The senhor closes his mouth and waits for the answer.
+
+Only senhor speaks. louro remains completely silent.
+
+Naturally humorous delivery.
+
+No laughter yet.
+
+Audible dialogue in its original language, using the exact supplied words.
+
+Mandatory final frame: wide shot of senhor and louro, together and visible. Preserve their identities, final positions and actions, without duplicates or replacements; use the supplied final interval, if timed.
+
+No music, subtitles, additional dialogue or unrequested laughter. Do not invent characters or actions; avoid duplicates and extra limbs.
+

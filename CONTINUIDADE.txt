@@ -1,3 +1,9 @@
+Uai Prompt IA 0.1.0-alpha.10 / versionCode 10 — 19/12/2026
+Base real: UaiPromptIA-0.1.0-alpha.9(1).zip, SHA-256 idêntico à alpha.9 publicada na conversa.
+Novo Estúdio de takes: perfil compartilhado, divisões explícitas, geração e navegação individual, continuidade pelo último quadro, estado final textual na abertura seguinte, pacote TXT, rascunho e até 12 projetos nomeados locais. Limites: 30 takes/64 mil caracteres/180 mil no pacote. TakePlanner e TakeProjectData em Java puro. Central de legendas: confirmação manual de falante por bloco sem alterar o original, preservação de sobreposição, alvos 4/6/8/10/12/16s e navegação anterior/próximo. As confirmações de falantes são da sessão atual.
+Motor neural, compositor direto, exemplos anteriores, SDK 36 e workflow APK individual preservados. Testes Java, sintaxe, XML e CI/Release simulados aprovados; APK e teste de interface pendentes por ausência de SDK/Gradle.
+
+--- Histórico ---
 Uai Prompt IA 0.1.0-alpha.9 / versionCode 9 — 19/12/2026
 Base real: UaiPromptIA-0.1.0-alpha.8.zip.
 Compositor DirectPrompt: prompt sem título ou seções de relatório, imagem inicial exata por padrão, inglês + compacto por padrão no app, personagens rotulados, descrição e voz agrupadas, falas inseridas nos intervalos quando identificáveis sem inferir tempos. Colagem direta de prompt reconhecido preservada. Regra de enquadramento conjunto obrigatório ao final para mais de um personagem, sem recriação/duplicação; exemplo Louro dedicado. Central de legendas Flow usa compositor direto; demais formatos preservados.
@@ -25,3 +31,11 @@ SRT, VTT, TXT, texto colado, pausas configuráveis, seleção de história e cli
 Limites: 256 KiB, 3000 blocos, pacote 50 clipes/100 mil caracteres. Sem nova dependência ou parâmetros. Divisão é heurística, não adaptação/tradução semântica. Sem tempos inventados em TXT.
 SDK 36, workflow, formato de pesos e rede original preservados. Assinatura debug.
 Testes Java e simulações de SDK/Release aprovados localmente. Build Android/instalação e publicação ainda pendentes. Próxima etapa: testar com legendas reais e aparelhos de 2 GB; integrar motor ao AL Studio depois da validação.
+
+0.1.0-alpha.11 — Perfis de IA de vídeo.
+- VideoProfile.java: Flow/Veo, Seedance 2.x, Kling, Runway Gen-4, Sora 2.
+- Perfil no editor principal, Estúdio de takes e Central de legendas. Preferências e projetos retrocompatíveis; Flow para projetos legados.
+- DirectPrompt usa técnicas locais de ação, enquadramento, referência e diálogo; preserva os tempos e falas e mantém último quadro conjunto.
+- Documentação oficial e recomendações em TECNICAS-DE-VIDEO.md; links na tela Modelo.
+- Sem API/SDK remoto, sem novas permissões. SDK 36 e workflow de APK direto mantidos.
+- Próxima etapa: validar resultados reais no Flow/Seedance/Kling/Runway/Sora e avaliar diferenças de aderência por modelo. Tradução livre ainda não disponível.

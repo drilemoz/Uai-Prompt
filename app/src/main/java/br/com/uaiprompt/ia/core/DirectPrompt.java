@@ -27,6 +27,7 @@ final class DirectPrompt {
     private static void paragraph(StringBuilder b,String s){if(has(s)){if(b.length()>0)b.append("\n\n");b.append(s.trim());}}
     private static String opening(PromptEngine.Options o){
         String first=o.continuation?tr(o,PT_PREVIOUS,EN_PREVIOUS):o.referenceImage?tr(o,PT_IMAGE,EN_IMAGE):tr(o,PT_TEXT,EN_TEXT);
+        if(o.profile.motionFirst()&&(o.referenceImage||o.continuation))return first+" "+tr(o,"Mantenha os mesmos personagens, roupas, posições iniciais, expressões, objetos, cenário e iluminação.","Retain the same characters, clothing, opening positions, expressions, objects, setting and lighting.");
         return first+" "+tr(o,"Preserve todos os personagens, roupas, posições, objetos, expressões, cenário e iluminação.","Preserve all characters, clothing, positions, objects, expressions, setting and lighting.");
     }
     private static final Pattern LABEL=Pattern.compile("^([\\p{L}][\\p{L}\\p{M} ._'’-]{0,38}(?:[ ]\\d{1,3})?):[ \\t]*(\\S.*)$");
@@ -50,6 +51,18 @@ final class DirectPrompt {
         return String.join(", ",a.subList(0,a.size()-1))+join+a.get(a.size()-1);
     }
     private static void finalShot(StringBuilder b,PromptEngine.Options o,Collection<String> cast){
+        if(o.profile==VideoProfile.RUNWAY){
+            String subjects=cast.size()>1?names(cast,o.english?" and ":" e "):tr(o,"todos os personagens originais (quando houver vários)","all original characters (when there are multiple)");
+            paragraph(b,tr(o,"Último quadro obrigatório: plano conjunto de "+subjects+", juntos e visíveis, com identidade, posições e ações finais preservadas no intervalo final informado, se houver.","Mandatory final frame: wide shot of "+subjects+", together and visible, with their original identities, final positions and actions preserved within the supplied final interval, if timed."));
+            return;
+        }
+        if(o.compact&&o.profile!=VideoProfile.FLOW){
+            String pt=cast.size()>1?names(cast," e "):"todos os personagens originais (se houver vários)";
+            String en=cast.size()>1?names(cast," and "):"all original characters (if there are multiple)";
+            paragraph(b,tr(o,"Último quadro obrigatório: plano conjunto de "+pt+", juntos e visíveis. Preserve identidade, posições e ações finais, sem substituir ou duplicar; use o intervalo final informado, se houver.",
+                "Mandatory final frame: wide shot of "+en+", together and visible. Preserve their identities, final positions and actions, without duplicates or replacements; use the supplied final interval, if timed."));
+            return;
+        }
         if(cast.size()>1)paragraph(b,tr(o,
             "Último quadro obrigatório: volte ao plano conjunto mostrando "+names(cast," e ")+" juntos, totalmente visíveis no mesmo enquadramento. Use os personagens originais, sem recriar, duplicar ou substituir nenhum. Preserve a ação e as posições finais descritas; amplie o quadro dentro do último intervalo fornecido, se houver tempos.",
             "Mandatory final frame: return to a wide shot showing "+names(cast," and ")+" together, fully visible in the same frame. Use the exact original characters; do not recreate, duplicate or replace anyone. Preserve the specified final actions and positions; widen within the last supplied interval, if timed."));
@@ -58,6 +71,10 @@ final class DirectPrompt {
             "Mandatory final frame: if the scene contains more than one character, return to a wide shot with all original characters visible together. Do not recreate, duplicate or replace anyone; preserve the specified final actions and positions."));
     }
     private static void constraints(StringBuilder b,PromptEngine.Options o){
+        if(o.profile==VideoProfile.RUNWAY){
+            paragraph(b,tr(o,"Quadro limpo, anatomia consistente, elenco original e somente as ações descritas. Áudio: somente as falas e sons expressamente solicitados, sem música ou legendas.","Clean frame, consistent anatomy, original cast and only the described actions. Audio: only explicitly requested speech and sounds, no music or subtitles."));
+            return;
+        }
         paragraph(b,tr(o,
             "Não acrescente música, legendas, diálogos ou risadas não solicitadas. Não invente personagens nem ações; evite duplicações e membros extras.",
             "No music, subtitles, additional dialogue or unrequested laughter. Do not invent characters or actions; avoid duplicates and extra limbs."));
@@ -96,7 +113,7 @@ final class DirectPrompt {
             if(has(dialogue)){
                 if(!turns.isEmpty()){
                     StringBuilder lines=new StringBuilder();for(Named d:turns){if(lower(str(actions)).contains(lower(d.line())))continue;if(lines.length()>0)lines.append('\n');lines.append(d.line());}
-                    if(lines.length()>0)paragraph(b,tr(o,"Respeite as seguintes falas na ordem indicada, sincronizadas com as ações descritas:","Deliver these exact lines in order, synchronized with the described actions:")+"\n"+lines);
+                    if(lines.length()>0)paragraph(b,(o.profile==VideoProfile.SORA?tr(o,"Diálogo — falas exatas, na ordem original:","Dialogue — exact lines in the original order:"):o.profile==VideoProfile.SEEDANCE?tr(o,"Diálogo sincronizado com as ações, no idioma original:","Dialogue synchronized with the actions, in the original language:"):tr(o,"Respeite as seguintes falas na ordem indicada, sincronizadas com as ações descritas:","Deliver these exact lines in order, synchronized with the described actions:"))+"\n"+lines);
                 }else paragraph(b,tr(o,"Preserve este texto e a ordem; não atribua falas sem identificação confirmada:","Preserve this text and its order; do not assign speech without confirmed speaker identities:")+"\n"+dialogue);
             }
         }
@@ -142,7 +159,10 @@ final class DirectPrompt {
         }
         paragraph(b,opening(o));
         String idea=localized(s.idea,0,o),initial=localized(s.initial,1,o),people=localized(s.people,2,o),location=localized(s.location,3,o),actions=localized(s.actions,4,o),camera=localized(s.camera,6,o),end=localized(s.end,7,o),voices=localized(s.voices,8,o);
-        paragraph(b,idea);paragraph(b,initial);paragraph(b,location);
+        paragraph(b,idea);paragraph(b,initial);
+        boolean earlyMotion=(o.profile==VideoProfile.KLING||o.profile==VideoProfile.RUNWAY)&&!has(s.dialogue)&&has(actions);
+        if(earlyMotion)paragraph(b,actions);
+        paragraph(b,location);
         List<Named> castLines=named(people,true),voiceLines=named(voices,true);
         Map<String,String> voiceMap=new LinkedHashMap<>();for(Named v:voiceLines)voiceMap.merge(v.name,v.text,(a,c)->a+" "+c);
         Set<String> cast=new LinkedHashSet<>();
@@ -151,12 +171,17 @@ final class DirectPrompt {
                 paragraph(b,person.line()+(voice==null?"":tr(o," Voz: "," Voice: ")+voice));}
             if(voiceLines.isEmpty())paragraph(b,voices);else for(Map.Entry<String,String> entry:voiceMap.entrySet())paragraph(b,entry.getKey()+tr(o,": voz ",": voice ")+entry.getValue());
         }else{paragraph(b,people);paragraph(b,voices);}
-        if(has(camera))paragraph(b,camera);
-        else if(o.cameraMode==2)paragraph(b,tr(o,"Mantenha um plano contínuo durante as falas e ações, até abrir o enquadramento final.","Use a continuous shot during the dialogue and actions, then widen for the final frame."));
-        else if(has(s.dialogue)&&!containsCamera(actions))paragraph(b,tr(o,"Mostre o rosto do falante identificado em cada nova fala.","Show the identified speaker's face on each new line."));
-        timeline(b,actions,s.dialogue,o,has(camera));
+        if(has(camera)&&!o.profile.motionFirst())paragraph(b,camera);
+        else if(!has(camera)&&o.cameraMode==2)paragraph(b,tr(o,"Mantenha um plano contínuo durante as falas e ações, até abrir o enquadramento final.","Use a continuous shot during the dialogue and actions, then widen for the final frame."));
+        else if(!has(camera)&&has(s.dialogue)&&!containsCamera(actions))paragraph(b,tr(o,"Mostre o rosto do falante identificado em cada nova fala.","Show the identified speaker's face on each new line."));
+        if(o.profile==VideoProfile.SEEDANCE&&has(actions)&&!o.compact)paragraph(b,tr(o,"Ações em sequência:","Action sequence:"));
+        if(o.profile==VideoProfile.SORA&&has(actions)&&TIMING.matcher(actions).find())paragraph(b,tr(o,"Tomadas e diálogo sincronizado:","Shots and synchronized dialogue:"));
+        if(!earlyMotion)timeline(b,actions,s.dialogue,o,has(camera));
+        if(has(camera)&&o.profile.motionFirst())paragraph(b,camera);
         speechRules(b,s.dialogue,cast,o,false);
-        if(o.compact){
+        if(o.compact&&o.profile==VideoProfile.RUNWAY&&has(actions)){
+            // Keep the scene concise; the source already describes the movement.
+        }else if(o.compact){
             String[] pt={"","Interpretação naturalmente bem-humorada.","Interpretação emocional natural.","Interpretação natural em cada fala.","Movimento natural e coerente."};
             String[] en={"","Naturally humorous delivery.","Natural emotional performance.","Natural delivery on each line.","Natural and coherent motion."};
             paragraph(b,tr(o,pt[tone],en[tone]));
@@ -166,6 +191,7 @@ final class DirectPrompt {
             paragraph(b,tr(o,pt[tone],en[tone]));
         }
         paragraph(b,end);
+        if((o.profile==VideoProfile.SORA||(o.profile==VideoProfile.SEEDANCE&&!o.compact))&&has(s.dialogue))paragraph(b,tr(o,"Falas audíveis no idioma original, com as palavras fornecidas literalmente.","Audible dialogue in its original language, using the exact supplied words."));
         finalShot(b,o,cast);
         constraints(b,o);
         return b.toString();
@@ -174,6 +200,8 @@ final class DirectPrompt {
     static String transcript(String text,String plain,String context,String style,int tone,PromptEngine.Options o){
         StringBuilder b=new StringBuilder();paragraph(b,opening(o));
         paragraph(b,tr(o,"Estilo visual: ","Visual style: ")+style);paragraph(b,context);
+        if(o.profile==VideoProfile.SORA)paragraph(b,tr(o,"Diálogo e tempos da fonte:","Dialogue and source timings:"));
+        else if(o.profile==VideoProfile.SEEDANCE)paragraph(b,tr(o,"Sequência de falas e ações da fonte:","Source sequence of dialogue and actions:"));
         paragraph(b,text);
         if(o.cameraMode==2)paragraph(b,tr(o,"Mantenha o plano contínuo durante as falas, até o enquadramento final.","Keep a continuous shot during dialogue until the final framing."));
         else paragraph(b,tr(o,"Mostre o rosto do falante identificado durante cada fala, se a referência permitir.","Show the identified speaker's face during each line, if the reference permits."));

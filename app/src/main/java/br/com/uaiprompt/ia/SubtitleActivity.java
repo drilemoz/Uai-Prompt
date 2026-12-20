@@ -18,19 +18,20 @@ import java.util.concurrent.*;
 public final class SubtitleActivity extends Activity {
     private static final int OPEN=31, SAVE=32;
     private static final long[] GAPS={2000,4000,8000,15000,Long.MAX_VALUE};
-    private static final long[] TARGETS={4000,8000,16000};
+    private static final long[] TARGETS={4000,6000,8000,10000,12000,16000};
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
-    private EditText source,context;
+    private EditText source,context,speakerName;
     private StudioUi ui;
-    private Spinner gap,target,storiesSpinner,clipsSpinner,style,format,tone,language,length,cameraMode;
+    private Spinner gap,target,storiesSpinner,clipsSpinner,style,format,tone,language,length,cameraMode,speakerCue,videoProfile;
     private CheckBox referenceImage;
-    private TextView status,selection,preview;
-    private Button open,analyze,generate,bundle,copy,share,save;
+    private TextView status,selection,preview,cueReview,profileTip;
+    private Button open,analyze,generate,bundle,copy,share,save,assignSpeaker,clearSpeaker,prevClip,nextClip;
     private SubtitleEngine.Document doc;
     private List<SubtitleEngine.Segment> stories=Collections.emptyList(),clips=Collections.emptyList();
     private String output="",pendingExport="";
     private boolean busy=false,updating=false;
     private final Map<Spinner,Integer> selectionIndex=new IdentityHashMap<>();
+    private final Map<SubtitleEngine.Cue,String> speakers=new IdentityHashMap<>();
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         ui=new StudioUi(this,"Central de legendas",new String[]{"Importar","Planejar","Criar","Resultado"},new String[]{"⇧","▤","✦","✓"},true);
@@ -47,9 +48,17 @@ public final class SubtitleActivity extends Activity {
         ui.section(planning,"Planejar clipes","Escolha uma história, a duração-alvo e o trecho.");
         LinearLayout planner=ui.card(planning);
         storiesSpinner=spinner(planner,"História sugerida",new String[]{"Nenhuma"},0);
-        target=spinner(planner,"Planejamento por clipe",new String[]{"4 segundos","8 segundos","16 segundos"},1);
+        target=spinner(planner,"Planejamento por clipe",new String[]{"4 segundos","6 segundos","8 segundos","10 segundos","12 segundos","16 segundos"},2);
         clipsSpinner=spinner(planner,"Clipe",new String[]{"Nenhum"},0);
         selection=ui.output(planner,"");
+        LinearLayout reviewCard=ui.card(planning);
+        ui.add(reviewCard,ui.text("Confirmar falante",18,StudioUi.TEXT,true),8);
+        ui.note(reviewCard,"Opcional. Escolha um bloco sem nome e confirme quem pronuncia toda a fala. Não altera a legenda original; vale para prompts de vídeo.");
+        speakerCue=spinner(reviewCard,"Bloco do clipe",new String[]{"Nenhum"},0);
+        cueReview=ui.output(reviewCard,"Selecione um bloco.");
+        speakerName=field(reviewCard,"Nome do falante","Ex.: senhor ou louro",2,45);
+        assignSpeaker=ui.button(reviewCard,"Confirmar falante do bloco",true,v->assign());
+        clearSpeaker=ui.button(reviewCard,"Remover confirmação",false,v->clearAssignment());
         ui.button(planning,"Continuar para criação",true,v->{if(clips.isEmpty())toast("Importe e analise uma legenda primeiro.");else ui.show(2);});
         ui.button(planning,"Voltar à legenda",false,v->ui.show(0));
 
@@ -60,31 +69,38 @@ public final class SubtitleActivity extends Activity {
         format=spinner(config,"Saída",SubtitleEngine.FORMATS,0);
         String[] tones=new String[TinyModel.OUTPUT+1];tones[0]="Automático (IA local)";System.arraycopy(TinyModel.LABELS,0,tones,1,TinyModel.OUTPUT);
         tone=spinner(config,"Tom",tones,0);
-        language=spinner(config,"Idioma das instruções (Flow)",PromptEngine.LANGUAGES,1);
-        length=spinner(config,"Nível de detalhe (Flow)",PromptEngine.LENGTHS,1);
-        cameraMode=spinner(config,"Câmera automática (Flow)",PromptEngine.CAMERAS,1);
+        videoProfile=spinner(config,"IA de vídeo",VideoProfile.labels(),VideoProfile.safeIndex(getSharedPreferences("subtitle_settings",MODE_PRIVATE).getInt("videoProfile",0)));
+        profileTip=ui.text(VideoProfile.FLOW.tip,13,StudioUi.MUTED,false);ui.add(config,profileTip,10);
+        language=spinner(config,"Idioma das instruções",PromptEngine.LANGUAGES,1);
+        length=spinner(config,"Nível de detalhe",PromptEngine.LENGTHS,1);
+        cameraMode=spinner(config,"Câmera automática",PromptEngine.CAMERAS,1);
         referenceImage=new CheckBox(this);referenceImage.setTextColor(StudioUi.TEXT);referenceImage.setText("Usar imagem como quadro inicial exato");referenceImage.setChecked(true);ui.add(config,referenceImage,7);
-        ui.note(config,"Configurações Flow: o texto original é preservado; a referência visual informada prevalece. O quadro final reúne os personagens.");
+        ui.note(config,"Configurações de vídeo: o texto original é preservado; a referência visual informada prevalece. O quadro final reúne os personagens.");
         generate=ui.button(creation,"Gerar conteúdo do clipe",true,v->generate(false));
         bundle=ui.button(creation,"Gerar pacote completo da história",false,v->generate(true));
         ui.note(creation,"Revise as falas e informe manualmente os detalhes visuais.");
 
         ui.section(resultPage,"Resultado","Copie, compartilhe ou salve o conteúdo.");
+        LinearLayout clipNavigation=ui.row();resultPage.addView(clipNavigation);
+        LinearLayout prev=ui.column(),next=ui.column();clipNavigation.addView(prev,new LinearLayout.LayoutParams(0,-2,1f));LinearLayout.LayoutParams nextLp=new LinearLayout.LayoutParams(0,-2,1f);nextLp.leftMargin=ui.dp(8);clipNavigation.addView(next,nextLp);
+        prevClip=ui.button(prev,"‹ Gerar anterior",false,v->jumpClip(-1));
+        nextClip=ui.button(next,"Gerar próximo ›",false,v->jumpClip(1));
         copy=ui.button(resultPage,"Copiar resultado",true,v->{if(output.isEmpty())return;((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Uai Prompt",output));toast("Copiado.");});
         share=ui.button(resultPage,"Compartilhar texto",false,v->{if(output.isEmpty())return;startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,output),"Compartilhar conteúdo"));});
         save=ui.button(resultPage,"Salvar resultado em TXT",false,v->{if(output.isEmpty())return;pendingExport=output;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"uai-prompt.txt");startActivityForResult(i,SAVE);});
         preview=ui.output(resultPage,"O resultado aparecerá aqui.");
         ui.note(resultPage,"Salve o resultado antes de sair da central de legendas.");
         ui.show(0);
-        source.addTextChangedListener(watcher(()->{doc=null;stories=Collections.emptyList();clips=Collections.emptyList();setAdapter(storiesSpinner,new String[]{"Analise novamente"},0);setAdapter(clipsSpinner,new String[]{"Nenhum"},0);selection.setText("");status.setText("Texto alterado. Analise novamente.");invalidateOutput();refresh();}));
+        source.addTextChangedListener(watcher(()->{doc=null;speakers.clear();stories=Collections.emptyList();clips=Collections.emptyList();setAdapter(storiesSpinner,new String[]{"Analise novamente"},0);setAdapter(clipsSpinner,new String[]{"Nenhum"},0);selection.setText("");setAdapter(speakerCue,new String[]{"Nenhum"},0);cueReview.setText("Selecione um bloco.");speakerName.setText("");status.setText("Texto alterado. Analise novamente.");invalidateOutput();refresh();}));
         context.addTextChangedListener(watcher(this::invalidateOutput));
         listen(gap,()->{if(doc!=null)rebuildStories();});
         listen(target,()->rebuildClips());
         listen(storiesSpinner,()->rebuildClips());
-        listen(clipsSpinner,()->{invalidateOutput();updateSelection();});
-        listen(style,this::invalidateOutput);listen(format,this::invalidateOutput);listen(tone,this::invalidateOutput);listen(language,this::invalidateOutput);listen(length,this::invalidateOutput);listen(cameraMode,this::invalidateOutput);referenceImage.setOnCheckedChangeListener((v,b)->invalidateOutput());
+        listen(clipsSpinner,()->{invalidateOutput();updateSelection();});listen(speakerCue,this::updateCueReview);
+        listen(style,this::invalidateOutput);listen(format,this::invalidateOutput);listen(tone,this::invalidateOutput);listen(videoProfile,this::invalidateOutput);listen(language,this::invalidateOutput);listen(length,this::invalidateOutput);listen(cameraMode,this::invalidateOutput);referenceImage.setOnCheckedChangeListener((v,b)->invalidateOutput());
         refresh();
     }
+    @Override protected void onPause(){super.onPause();getSharedPreferences("subtitle_settings",MODE_PRIVATE).edit().putInt("videoProfile",VideoProfile.safeIndex(videoProfile.getSelectedItemPosition())).apply();}
     private EditText field(LinearLayout r,String label,String hint,int lines,int max){EditText e=ui.field(r,label,hint,2,lines);e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(max)});return e;}
     private Spinner spinner(LinearLayout r,String label,String[] labels,int index){ui.label(r,label);Spinner s=new Spinner(this,Spinner.MODE_DROPDOWN);ui.spinnerStyle(s);setAdapter(s,labels,index);ui.add(r,s,15);return s;}
     private void setAdapter(Spinner s,String[] labels,int index){boolean old=updating;updating=true;ui.adapt(s,labels,index);selectionIndex.put(s,index);updating=old;}
@@ -92,11 +108,11 @@ public final class SubtitleActivity extends Activity {
     private void listen(Spinner s,Runnable r){s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?> p){}public void onItemSelected(AdapterView<?> p,View v,int n,long id){Integer previous=selectionIndex.put(s,n);if(!updating&&!busy&&(previous==null||previous!=n))r.run();}});}
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     private void invalidateOutput(){output="";preview.setText("Gere novamente para atualizar o resultado.");refresh();}
-    private void refresh(){open.setEnabled(!busy);analyze.setEnabled(!busy);source.setEnabled(!busy);context.setEnabled(!busy);gap.setEnabled(!busy);target.setEnabled(!busy);storiesSpinner.setEnabled(!busy&&!stories.isEmpty());clipsSpinner.setEnabled(!busy&&!clips.isEmpty());style.setEnabled(!busy);format.setEnabled(!busy);tone.setEnabled(!busy);boolean flow=!busy&&format.getSelectedItemPosition()==0;language.setEnabled(flow);length.setEnabled(flow);cameraMode.setEnabled(flow);referenceImage.setEnabled(flow);generate.setEnabled(!busy&&!clips.isEmpty());bundle.setEnabled(!busy&&!clips.isEmpty());boolean ready=!busy&&!output.isEmpty();copy.setEnabled(ready);share.setEnabled(ready);save.setEnabled(ready);}
+    private void refresh(){profileTip.setText(VideoProfile.at(VideoProfile.safeIndex(videoProfile.getSelectedItemPosition())).tip);open.setEnabled(!busy);analyze.setEnabled(!busy);source.setEnabled(!busy);context.setEnabled(!busy);gap.setEnabled(!busy);target.setEnabled(!busy);storiesSpinner.setEnabled(!busy&&!stories.isEmpty());clipsSpinner.setEnabled(!busy&&!clips.isEmpty());boolean cue=!busy&&currentCue()!=null;speakerCue.setEnabled(cue);speakerName.setEnabled(cue);assignSpeaker.setEnabled(cue);clearSpeaker.setEnabled(cue&&speakers.containsKey(currentCue()));style.setEnabled(!busy);format.setEnabled(!busy);tone.setEnabled(!busy);boolean flow=!busy&&format.getSelectedItemPosition()==0;videoProfile.setEnabled(flow);language.setEnabled(flow);length.setEnabled(flow);cameraMode.setEnabled(flow);referenceImage.setEnabled(flow);generate.setEnabled(!busy&&!clips.isEmpty());bundle.setEnabled(!busy&&!clips.isEmpty());boolean ready=!busy&&!output.isEmpty();copy.setEnabled(ready);share.setEnabled(ready);save.setEnabled(ready);int i=clipsSpinner.getSelectedItemPosition();prevClip.setEnabled(ready&&i>0);nextClip.setEnabled(ready&&i>=0&&i+1<clips.size());}
     private void setBusy(boolean b,String s){busy=b;status.setText(s);refresh();}
     private void analyze(){
         if(busy)return;String value=source.getText().toString();setBusy(true,"Analisando blocos…");
-        worker.execute(()->{try{SubtitleEngine.Document parsed=SubtitleEngine.parse(value);runOnUiThread(()->{if(isDestroyed())return;doc=parsed;busy=false;rebuildStories();ui.show(1);ui.scrollTop();});}catch(Exception e){fail(e.getMessage());}});
+        worker.execute(()->{try{SubtitleEngine.Document parsed=SubtitleEngine.parse(value);runOnUiThread(()->{if(isDestroyed())return;doc=parsed;speakers.clear();busy=false;rebuildStories();ui.show(1);ui.scrollTop();});}catch(Exception e){fail(e.getMessage());}});
     }
     private void rebuildStories(){
         if(doc==null)return;
@@ -113,19 +129,48 @@ public final class SubtitleActivity extends Activity {
         setAdapter(clipsSpinner,labels,0);invalidateOutput();updateSelection();
     }
     private void updateSelection(){
-        int i=clipsSpinner.getSelectedItemPosition();if(i<0||i>=clips.size()){selection.setText("");return;}
+        int i=clipsSpinner.getSelectedItemPosition();if(i<0||i>=clips.size()){selection.setText("");setAdapter(speakerCue,new String[]{"Nenhum"},0);updateCueReview();return;}
         SubtitleEngine.Segment c=clips.get(i);String warning=!c.timed()?"Sem tempos; duração deve ser definida manualmente.":c.duration()>TARGETS[target.getSelectedItemPosition()]?"Trecho acima do tempo desejado; revise sem cortar falas.":"";
         String transcript=c.transcript();if(transcript.length()>1500)transcript=transcript.substring(0,1500)+"…";
         selection.setText(c.cues.size()+" bloco(s) • "+SubtitleEngine.label(c)+"\n"+(warning.isEmpty()?"":warning+"\n")+transcript);
+        String[] labels=new String[c.cues.size()];
+        for(int j=0;j<labels.length;j++){SubtitleEngine.Cue item=c.cues.get(j);labels[j]="Bloco "+(j+1)+(item.timed()?" • "+SubtitleEngine.stamp(item.start):"")+(speakers.containsKey(item)?" • "+speakers.get(item):"");}
+        setAdapter(speakerCue,labels,0);updateCueReview();
+
     }
-    private void generate(boolean entire){
-        int index=clipsSpinner.getSelectedItemPosition();if(busy||index<0||index>=clips.size())return;
-        SubtitleEngine.Segment clip=clips.get(index);int st=style.getSelectedItemPosition(),f=format.getSelectedItemPosition(),t=tone.getSelectedItemPosition();String ref=context.getText().toString();List<SubtitleEngine.Segment> selected=new ArrayList<>(clips);String classificationText=entire?stories.get(storiesSpinner.getSelectedItemPosition()).transcript():clip.transcript();if(entire&&f>2){toast("Selecione Flow, imagem ou quadrinhos para o pacote.");return;}
-        PromptEngine.Options opts=new PromptEngine.Options(language.getSelectedItemPosition()==1,length.getSelectedItemPosition()==1,Math.max(0,cameraMode.getSelectedItemPosition()),false,referenceImage.isChecked());
+    private SubtitleEngine.Cue currentCue(){
+        int clip=clipsSpinner.getSelectedItemPosition(),cue=speakerCue.getSelectedItemPosition();
+        if(clip<0||clip>=clips.size()||cue<0||cue>=clips.get(clip).cues.size())return null;
+        return clips.get(clip).cues.get(cue);
+    }
+    private void updateCueReview(){
+        SubtitleEngine.Cue cue=currentCue();
+        if(cue==null){cueReview.setText("Selecione um bloco.");speakerName.setText("");}
+        else {String name=speakers.get(cue);cueReview.setText(cue.text+(name==null?"":"\n\nFalante confirmado: "+name));speakerName.setText(name==null?"":name);}
+        refresh();
+    }
+    private void updateCueLabels(){
+        int ci=clipsSpinner.getSelectedItemPosition(),index=speakerCue.getSelectedItemPosition();
+        if(ci<0||ci>=clips.size())return;List<SubtitleEngine.Cue> cues=clips.get(ci).cues;String[] labels=new String[cues.size()];
+        for(int j=0;j<labels.length;j++){SubtitleEngine.Cue item=cues.get(j);labels[j]="Bloco "+(j+1)+(item.timed()?" • "+SubtitleEngine.stamp(item.start):"")+(speakers.containsKey(item)?" • "+speakers.get(item):"");}
+        setAdapter(speakerCue,labels,Math.max(0,Math.min(labels.length-1,index)));updateCueReview();
+    }
+    private void assign(){SubtitleEngine.Cue cue=currentCue();if(busy||cue==null)return;try{String name=SubtitleEngine.validateSpeaker(cue,speakerName.getText().toString());speakers.put(cue,name);invalidateOutput();updateCueLabels();toast("Falante confirmado: "+name);}catch(Exception ex){toast(ex.getMessage());}}
+    private void clearAssignment(){SubtitleEngine.Cue cue=currentCue();if(busy||cue==null)return;speakers.remove(cue);invalidateOutput();updateCueLabels();}
+    private void jumpClip(int delta){
+        if(busy)return;int index=clipsSpinner.getSelectedItemPosition()+delta;if(index<0||index>=clips.size())return;
+        selectionIndex.put(clipsSpinner,index);clipsSpinner.setSelection(index);invalidateOutput();updateSelection();generateFor(index,false);
+    }
+    private void generate(boolean entire){generateFor(clipsSpinner.getSelectedItemPosition(),entire);}
+    private void generateFor(int index,boolean entire){
+        if(busy||index<0||index>=clips.size())return;
+        SubtitleEngine.Segment clip=clips.get(index);int st=style.getSelectedItemPosition(),f=format.getSelectedItemPosition(),t=tone.getSelectedItemPosition();String ref=context.getText().toString();List<SubtitleEngine.Segment> selected=new ArrayList<>(clips);String classificationText=entire?stories.get(storiesSpinner.getSelectedItemPosition()).transcript():clip.transcript();if(entire&&f>2){toast("Selecione vídeo, imagem ou quadrinhos para o pacote.");return;}
+        PromptEngine.Options opts=new PromptEngine.Options(language.getSelectedItemPosition()==1,length.getSelectedItemPosition()==1,Math.max(0,cameraMode.getSelectedItemPosition()),false,referenceImage.isChecked(),VideoProfile.at(VideoProfile.safeIndex(videoProfile.getSelectedItemPosition())));
+        Map<SubtitleEngine.Cue,String> confirmed=new IdentityHashMap<>(speakers);
         setBusy(true,"Gerando conteúdo local…");worker.execute(()->{try{
             int chosen=Math.max(0,t-1);String note="";
             if(t==0){try(InputStream in=new android.util.AtomicFile(new File(getFilesDir(),"model.uai")).openRead()){TinyModel m=TinyModel.read(in);PromptEngine.Scene scene=new PromptEngine.Scene();scene.dialogue=classificationText;chosen=PromptLibrary.automaticTone(m,scene);}catch(IOException e){note=" • modelo indisponível, tom neutro";}}
-            String value=entire?SubtitleEngine.renderPackage(selected,st,f,chosen,ref,opts):SubtitleEngine.render(clip,index,st,f,chosen,ref,opts);String msg="Resultado pronto • "+TinyModel.LABELS[chosen]+note;
+            String value=entire?SubtitleEngine.renderPackage(selected,st,f,chosen,ref,opts,confirmed):SubtitleEngine.render(clip,index,st,f,chosen,ref,opts,confirmed);String msg=(entire?"Pacote de "+selected.size()+" clipes":"Clipe "+(index+1)+" de "+selected.size())+" • "+TinyModel.LABELS[chosen]+note;
             runOnUiThread(()->{if(isDestroyed())return;output=value;preview.setText(value.length()>12000?value.substring(0,12000)+"\n… (prévia limitada; copie ou salve o texto completo)":value);setBusy(false,msg);ui.show(3);ui.scrollTop();});
         }catch(Exception e){fail(e.getMessage());}});
     }

@@ -12,3 +12,6 @@ fi
 java -cp "$BUILD" CoreTest
 java -cp "$BUILD" SubtitleTest
 java -cp "$BUILD" PromptV2Test
+java -cp "$BUILD" TakePlannerTest
+java -cp "$BUILD" SpeakerReviewTest
+java -cp "$BUILD" VideoProfileTest

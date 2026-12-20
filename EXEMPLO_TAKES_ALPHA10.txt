@@ -1,0 +1,54 @@
+=== Take 1 — Pergunta ===
+Use the provided image as the exact opening frame. Preserve all characters, clothing, positions, objects, expressions, setting and lighting.
+
+Rural porch, sunset.
+
+senhor: Straw hat. Voice: Deep voice.
+
+louro: Green parrot. Voice: Playful voice.
+
+Show the identified speaker's face on each new line.
+
+0–7s: senhor asks. Frame senhor's face.
+
+senhor: Tudo bem, Louro?
+
+7–8s: senhor waits.
+
+Only senhor speaks. louro remains completely silent.
+
+Naturally humorous delivery.
+
+Both wait in their original positions. No laughter yet.
+
+Mandatory final frame: return to a wide shot showing senhor and louro together, fully visible in the same frame. Use the exact original characters; do not recreate, duplicate or replace anyone. Preserve the specified final actions and positions; widen within the last supplied interval, if timed.
+
+No music, subtitles, additional dialogue or unrequested laughter. Do not invent characters or actions; avoid duplicates and extra limbs.
+
+=== Take 2 — Resposta ===
+Use the approved final frame from the previous clip as the exact opening frame. Preserve all characters, clothing, positions, objects, expressions, setting and lighting.
+
+At the opening frame only (previous take’s final state): Both wait in their original positions. No laughter yet.
+
+Rural porch, sunset.
+
+senhor: Straw hat. Voice: Deep voice.
+
+louro: Green parrot. Voice: Playful voice.
+
+Show the identified speaker's face on each new line.
+
+louro replies; then both laugh.
+
+Deliver these exact lines in order, synchronized with the described actions:
+louro: Uai, tudo ótimo!
+
+Only louro speaks. senhor remains completely silent.
+
+Naturally humorous delivery.
+
+Both remain laughing.
+
+Mandatory final frame: return to a wide shot showing senhor and louro together, fully visible in the same frame. Use the exact original characters; do not recreate, duplicate or replace anyone. Preserve the specified final actions and positions; widen within the last supplied interval, if timed.
+
+No music, subtitles, additional dialogue or unrequested laughter. Do not invent characters or actions; avoid duplicates and extra limbs.
