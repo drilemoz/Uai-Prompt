@@ -76,3 +76,18 @@ PASS: XML Android e scripts simulados de CI e Release (APK individual/sha256; ve
 PASS: TinyModel, SeedData, manifesto e workflow preservados byte a byte.
 PENDENTE: compilação APK Android real, inspeção visual no dispositivo e teste dos prompts em geradores externos. SDK Android/Gradle não disponíveis neste ambiente.
 Amostras reais da saída em EXEMPLOS-PERFIS.txt.
+
+--- 0.1.0-alpha.12 ---
+PASS: sete grupos de testes Java, incluindo todos os testes de geração anteriores e StudioLayoutTest.
+PASS: geometria de grades 1–3 colunas, adaptação a largura e tamanho de texto, distribuição sem estouro e contraste mínimo 4,5:1 das combinações de texto principais nos dois temas.
+PASS: sintaxe de 15 fontes Java, XML Android, scripts simulados de CI e Release com versão 0.1.0-alpha.12.
+PASS: comparação de arquivos da alpha.11 confirma motor de prompt, TinyModel, fontes de técnicas, manifesto e workflow preservados.
+PENDENTE: SDK Android e Gradle não disponíveis; compilação real e execução visual não verificadas.
+Verificação manual após instalar:
+1. Criar e gerar prompt, mudar para Modelo > Aparência > Claro; conferir tema em todos os componentes, diálogos e navegação. Voltar ao editor e conferir campos, opções e resultado preservados.
+2. Fechar e reabrir o app; verificar que tema permanece. Abrir Central de legendas e Estúdio de takes.
+3. Testar as ações agrupadas (exemplos, confirmação/remoção de falante, anterior/próximo, geração, cópia, compartilhar, salvar, importar/exportar pesos).
+4. Alternar Claro/Escuro com rascunho modificado e conferir que a cópia continua bloqueada até regenerar.
+5. Testar em retrato, paisagem, tela dividida e fonte grande: botões devem reorganizar sem corte de texto; guias devem abrir seus detalhes e link externo.
+
+Alpha.13: tests/run.sh, tests/ci-test.sh e tests/release-test.sh passaram. Keystore JKS criado e listado com keytool. Gradle Android e assinatura APK real não executados neste ambiente.

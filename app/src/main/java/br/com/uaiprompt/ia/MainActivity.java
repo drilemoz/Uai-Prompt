@@ -20,7 +20,7 @@ public class MainActivity extends Activity {
     private AtomicFile stored;
     private TextView status, result, last, checks, profileTip;
     private StudioUi ui;
-    private Button copy, detailToggle;
+    private Button copy, detailToggle,themeDark,themeLight;
     private LinearLayout details, detailCard;
     private boolean dirty=false, restoring=false;
     private int renderedTone=0,renderedOptions=0;
@@ -33,38 +33,40 @@ public class MainActivity extends Activity {
     private static final int IMPORT=10, EXPORT=11;
     private static final String PREPARING="Preparando prompt inicial…";
     @Override public void onCreate(Bundle state){
-        super.onCreate(state);stored=new AtomicFile(new File(getFilesDir(),"model.uai"));
+        StudioUi.applyTheme(this);super.onCreate(state);stored=new AtomicFile(new File(getFilesDir(),"model.uai"));
         ui=new StudioUi(this,"Uai Prompt IA",new String[]{"Início","Criar","Resultado","Modelo"},new String[]{"⌂","＋","▤","⚙"},false);
         status=ui.status();
         LinearLayout home=ui.page(0), editor=ui.page(1), out=ui.page(2), modelPage=ui.page(3);
         ui.section(home,"O que vamos criar hoje?","Prompts de vídeo e conteúdo, direto no celular.");
-        LinearLayout hero=ui.card(home);hero.setBackground(ui.gradient(0xff37216d,0xff163e7a,20));
-        ui.add(hero,ui.text("✦  Criar prompt",24,StudioUi.TEXT,true),7);
+        LinearLayout hero=ui.card(home);hero.setBackground(ui.gradient(ui.colors.heroStart,ui.colors.heroEnd,20));
+        ui.add(hero,ui.text("✦  Criar prompt",24,ui.colors.text,true),7);
         ui.note(hero,"Transforme sua ideia em um prompt adaptado ao gerador de vídeo.");
         ui.button(hero,"Começar",true,v->ui.show(1));
         ui.tiles(home,new String[]{"Detalhes da cena","Importar legenda","Exemplos","Modelo local"},
-                new String[]{"Personagens, falas e cenário","SRT, VTT ou texto","Cenas prontas e editáveis","Treinar e gerenciar pesos"},
+                new String[]{"Personagens, falas e cenário","SRT, VTT ou texto","Cenas prontas e editáveis","Aparência e pesos da IA"},
                 new String[]{"▣","⇧","▤","⚙"},new Runnable[]{
                     ()->{ui.show(1);setDetails(true);ui.scrollTo(detailCard);},()->{if(busy)toast("Aguarde o modelo local.");else startActivity(new Intent(this,SubtitleActivity.class));},
                     ()->{ui.show(1);if(!busy)confirmExample();},()->ui.show(3)});
         LinearLayout multi=ui.card(home);
-        ui.add(multi,ui.text("Estúdio de takes",19,StudioUi.TEXT,true),6);
+        ui.add(multi,ui.text("Estúdio de takes",19,ui.colors.text,true),6);
         ui.note(multi,"Crie vários clipes com o mesmo elenco, vozes e cenário.");
         ui.button(multi,"Abrir projeto em takes",true,v->{if(busy)toast("Aguarde o modelo local.");else startActivity(new Intent(this,TakeActivity.class));});
-        ui.add(home,ui.text("Último prompt",19,StudioUi.TEXT,true),8);
-        LinearLayout recent=ui.card(home);last=ui.text("Nenhum prompt gerado.",14,StudioUi.MUTED,false);last.setMaxLines(3);ui.add(recent,last,10);
+        ui.add(home,ui.text("Último prompt",19,ui.colors.text,true),8);
+        LinearLayout recent=ui.card(home);last=ui.text("Nenhum prompt gerado.",14,ui.colors.muted,false);last.setMaxLines(3);ui.add(recent,last,10);
         ui.button(recent,"Abrir resultado",false,v->ui.show(2));
 
         ui.section(editor,"Criar prompt","Comece com uma ideia. Os demais detalhes são opcionais.");
         LinearLayout quick=ui.card(editor);
         idea=field(quick,"Ideia livre","Ex.: dois vizinhos conversam no corredor; ou cole um prompt pronto");
-        organize=ui.button(quick,"Organizar roteiro colado",false,v->{PromptEngine.Scene old=scene(),organized=PromptEngine.organize(old);if(old==organized){toast("Nenhuma seção explícita nova. Use Personagens:, Falas:, Ações: etc.");return;}fillScene(organized);setDetails(true);toast("Seções organizadas. Revise antes de gerar.");});
+        StudioUi.ActionGrid ideaTools=ui.actions(quick,2);
+        organize=ui.action(ideaTools,"Organizar roteiro",false,v->{PromptEngine.Scene old=scene(),organized=PromptEngine.organize(old);if(old==organized){toast("Nenhuma seção explícita nova. Use Personagens:, Falas:, Ações: etc.");return;}fillScene(organized);setDetails(true);toast("Seções organizadas. Revise antes de gerar.");});
+        clear=ui.action(ideaTools,"Nova ideia",false,v->new AlertDialog.Builder(this).setTitle("Começar nova cena?").setMessage("Os campos e o prompt atuais serão limpos.").setNegativeButton("Cancelar",null).setPositiveButton("Limpar",(d,w)->{fillScene(new PromptEngine.Scene());continuation.setChecked(false);tone.setSelection(0);setPrompt("Descreva sua nova ideia e gere o prompt.");idea.requestFocus();}).show());
         videoProfile=option(quick,"IA de vídeo",VideoProfile.labels());
-        profileTip=ui.text(VideoProfile.FLOW.tip,13,StudioUi.MUTED,false);ui.add(quick,profileTip,10);
+        profileTip=ui.text(VideoProfile.FLOW.tip,13,ui.colors.muted,false);ui.add(quick,profileTip,10);
         automatic=ui.button(quick,"✦  Gerar automaticamente",true,v->automaticPrompt());
-        example=ui.button(quick,"Próximo exemplo",false,v->confirmExample());
-        ui.button(quick,"Exemplo: senhor e Louro",false,v->{if(busy){toast("Aguarde o modelo local.");return;}new AlertDialog.Builder(this).setTitle("Carregar exemplo do Louro?").setMessage("Substitui a cena atual pelo exemplo de 0–8 segundos.").setNegativeButton("Cancelar",null).setPositiveButton("Carregar",(d,w)->{PromptEngine.Scene sample=PromptLibrary.louro();fillScene(sample);language.setSelection(1);length.setSelection(1);cameraMode.setSelection(1);referenceImage.setChecked(true);continuation.setChecked(false);tone.setSelection(1);setPrompt(PromptEngine.render(sample,1,options()),1);ui.show(2);ui.scrollTop();}).show();});
-        clear=ui.button(quick,"Nova ideia",false,v->new AlertDialog.Builder(this).setTitle("Começar nova cena?").setMessage("Os campos e o prompt atuais serão limpos.").setNegativeButton("Cancelar",null).setPositiveButton("Limpar",(d,w)->{fillScene(new PromptEngine.Scene());continuation.setChecked(false);tone.setSelection(0);setPrompt("Descreva sua nova ideia e gere o prompt.");idea.requestFocus();}).show());
+        StudioUi.ActionGrid examples=ui.actions(quick,2);
+        example=ui.action(examples,"Próximo exemplo",false,v->confirmExample());
+        ui.action(examples,"Senhor e Louro",false,v->{if(busy){toast("Aguarde o modelo local.");return;}new AlertDialog.Builder(this).setTitle("Carregar exemplo do Louro?").setMessage("Substitui a cena atual pelo exemplo de 0–8 segundos.").setNegativeButton("Cancelar",null).setPositiveButton("Carregar",(d,w)->{PromptEngine.Scene sample=PromptLibrary.louro();fillScene(sample);language.setSelection(1);length.setSelection(1);cameraMode.setSelection(1);referenceImage.setChecked(true);continuation.setChecked(false);tone.setSelection(1);setPrompt(PromptEngine.render(sample,1,options()),1);ui.show(2);ui.scrollTop();}).show();});
         detailCard=ui.card(editor);
         detailToggle=ui.button(detailCard,"Detalhes da cena  +",false,v->setDetails(details.getVisibility()!=View.VISIBLE));
         details=ui.column();detailCard.addView(details,new LinearLayout.LayoutParams(-1,-2));
@@ -79,48 +81,60 @@ public class MainActivity extends Activity {
         end=field(sceneCard,"Estado final","Posições e expressões no último quadro");
         setDetails(state!=null&&state.getBoolean("detailsOpen",false));
         LinearLayout outputSettings=ui.card(editor);
-        ui.add(outputSettings,ui.text("Configuração do prompt",19,StudioUi.TEXT,true),12);
+        ui.add(outputSettings,ui.text("Configuração do prompt",19,ui.colors.text,true),12);
         language=option(outputSettings,"Idioma das instruções",PromptEngine.LANGUAGES);
         length=option(outputSettings,"Nível de detalhe",PromptEngine.LENGTHS);
         cameraMode=option(outputSettings,"Câmera automática",PromptEngine.CAMERAS);
         ui.note(outputSettings,"Os prompts são diretos; as falas permanecem no idioma original. Os exemplos internos têm descrições em inglês. Textos livres não são traduzidos automaticamente.");
-        referenceImage=new CheckBox(this);referenceImage.setText("Usar imagem fornecida como quadro inicial exato");referenceImage.setTextColor(StudioUi.TEXT);referenceImage.setChecked(true);ui.add(outputSettings,referenceImage,7);
+        referenceImage=new CheckBox(this);referenceImage.setText("Usar imagem fornecida como quadro inicial exato");referenceImage.setTextColor(ui.colors.text);referenceImage.setChecked(true);ui.add(outputSettings,referenceImage,7);
         ui.note(outputSettings,"O último quadro mostra todos os personagens originais juntos quando há mais de um.");
-        continuation=new CheckBox(this);continuation.setText("Continuar do último quadro aprovado");continuation.setTextColor(StudioUi.TEXT);continuation.setPadding(0,ui.dp(8),0,ui.dp(8));ui.add(outputSettings,continuation,8);
+        continuation=new CheckBox(this);continuation.setText("Continuar do último quadro aprovado");continuation.setTextColor(ui.colors.text);continuation.setPadding(0,ui.dp(8),0,ui.dp(8));ui.add(outputSettings,continuation,8);
         LinearLayout mood=ui.card(editor);
-        ui.add(mood,ui.text("Tom da cena",19,StudioUi.TEXT,true),10);
+        ui.add(mood,ui.text("Tom da cena",19,ui.colors.text,true),10);
         tone=new Spinner(this,Spinner.MODE_DROPDOWN);ui.spinnerStyle(tone);ui.adapt(tone,TinyModel.LABELS,0);ui.add(mood,tone,12);
-        predict=ui.button(mood,"Sugerir tom com IA",false,v->suggest());
-        train=ui.button(mood,"Ensinar tom selecionado",false,v->teach());
+        StudioUi.ActionGrid toneActions=ui.actions(mood,2);
+        predict=ui.action(toneActions,"Sugerir tom",false,v->suggest());
+        train=ui.action(toneActions,"Ensinar tom",false,v->teach());
         ui.note(mood,"O ensino atualiza os pesos locais.");
         generate=ui.button(editor,"Gerar prompt manualmente",true,v->{try{setPrompt(PromptEngine.render(scene(),tone.getSelectedItemPosition(),options()));ui.show(2);ui.scrollTop();}catch(Exception e){toast(e.getMessage());}});
 
         ui.section(out,"Seu resultado","Revise o prompt antes de usar na IA de vídeo.");
-        copy=ui.button(out,"Copiar prompt",true,v->{if(ready()){((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Prompt "+options().profile.label,result.getText()));toast("Prompt copiado");}else toast("Gere um prompt atualizado primeiro.");});
-        ui.button(out,"Voltar à edição",false,v->ui.show(1));
+        StudioUi.ActionGrid outputActions=ui.actions(out,2);
+        copy=ui.action(outputActions,"Copiar prompt",true,v->{if(ready()){((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Prompt "+options().profile.label,result.getText()));toast("Prompt copiado");}else toast("Gere um prompt atualizado primeiro.");});
+        ui.action(outputActions,"Voltar à edição",false,v->ui.show(1));
         LinearLayout reviewCard=ui.card(out);
-        ui.add(reviewCard,ui.text("Verificação da cena",17,StudioUi.TEXT,true),8);
-        checks=ui.text("Gere um prompt para verificar os detalhes.",13,StudioUi.MUTED,false);ui.add(reviewCard,checks,4);
+        ui.add(reviewCard,ui.text("Verificação da cena",17,ui.colors.text,true),8);
+        checks=ui.text("Gere um prompt para verificar os detalhes.",13,ui.colors.muted,false);ui.add(reviewCard,checks,4);
         result=ui.output(out,PREPARING);
 
-        ui.section(modelPage,"Modelo local","Gerencie os pesos da IA sem precisar de internet.");
+        ui.section(modelPage,"Modelo e ajustes","Gerencie a aparência e a IA local.");
+        LinearLayout appearance=ui.card(modelPage);
+        ui.add(appearance,ui.text("Aparência",19,ui.colors.text,true),8);
+        StudioUi.ActionGrid themes=ui.actions(appearance,2);
+        themeDark=ui.action(themes,ui.light?"Escuro":"✓ Escuro",!ui.light,v->changeTheme(false));
+        themeLight=ui.action(themes,ui.light?"✓ Claro":"Claro",ui.light,v->changeTheme(true));
+        themeDark.setSelected(!ui.light);themeLight.setSelected(ui.light);
+        themeDark.setContentDescription(ui.light?"Tema escuro":"Tema escuro selecionado");
+        themeLight.setContentDescription(ui.light?"Tema claro selecionado":"Tema claro");
         LinearLayout info=ui.card(modelPage);
-        ui.add(info,ui.text("IA integrada",20,StudioUi.TEXT,true),8);
-        ui.add(info,ui.text(String.format(new Locale("pt","BR"),"%,d parâmetros",TinyModel.PARAMETERS),18,StudioUi.ACCENT,true),8);
+        ui.add(info,ui.text("IA integrada",20,ui.colors.text,true),8);
+        ui.add(info,ui.text(String.format(new Locale("pt","BR"),"%,d parâmetros",TinyModel.PARAMETERS),18,ui.colors.accent,true),8);
         ui.note(info,"A rede classifica o tom. O novo motor monta instruções cinematográficas e preserva dados e falas. Não é um chatbot nem um tradutor de linguagem livre.");
         LinearLayout filesCard=ui.card(modelPage);
-        ui.add(filesCard,ui.text("Backup dos pesos",18,StudioUi.TEXT,true),9);
-        export=ui.button(filesCard,"Exportar pesos (.uai)",true,v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"uai-prompt-model.uai");startActivityForResult(i,EXPORT);});
-        load=ui.button(filesCard,"Importar pesos (.uai)",false,v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,IMPORT);});
+        ui.add(filesCard,ui.text("Backup dos pesos",18,ui.colors.text,true),9);
+        StudioUi.ActionGrid backups=ui.actions(filesCard,2);
+        export=ui.action(backups,"Exportar .uai",true,v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,"uai-prompt-model.uai");startActivityForResult(i,EXPORT);});
+        load=ui.action(backups,"Importar .uai",false,v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,IMPORT);});
         LinearLayout guides=ui.card(modelPage);
-        ui.add(guides,ui.text("Técnicas de vídeo",19,StudioUi.TEXT,true),8);
-        ui.note(guides,"Perfis locais baseados na documentação oficial. Abrir fontes exige internet; gerar prompts não.");
+        ui.add(guides,ui.text("Técnicas de vídeo",19,ui.colors.text,true),8);
+        ui.note(guides,"Toque em um modelo para ver as técnicas e abrir o guia oficial.");
+        StudioUi.ActionGrid modelGuides=ui.actions(guides,2);
         for(VideoProfile profile:VideoProfile.values()){
-            ui.add(guides,ui.text(profile.label,16,StudioUi.TEXT,true),5);
-            ui.note(guides,profile.tip);
-            ui.button(guides,"Consultar guia oficial",false,v->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(profile.source)));}catch(Exception e){toast("Nenhum navegador disponível.");}});
+            ui.action(modelGuides,profile.label,false,v->new AlertDialog.Builder(this).setTitle(profile.label)
+                .setMessage(profile.tip+"\n\nAs técnicas são locais. Abrir o guia exige internet.")
+                .setNegativeButton("Fechar",null).setPositiveButton("Abrir guia oficial",(d,w)->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(profile.source)));}catch(Exception e){toast("Nenhum navegador disponível.");}}).show());
         }
-        ui.note(modelPage,"Uai Prompt IA • 0.1.0-alpha.11");
+        ui.note(modelPage,"Uai Prompt IA • 0.1.0-alpha.13");
         restoring=true;restoreDraft();restoring=false;refreshResult();
         for(EditText e:fields())e.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence s,int a,int c,int f){}
@@ -167,8 +181,17 @@ public class MainActivity extends Activity {
         }
         result.setText(prior);
     }
-    @Override protected void onPause(){
-        super.onPause();SharedPreferences.Editor p=getSharedPreferences("draft",MODE_PRIVATE).edit();EditText[] fs=fields();
+    private void changeTheme(boolean light){
+        if(busy||ui.light==light)return;
+        // Persist before recreating, including unsaved edits and the validity of the generated prompt.
+        persistDraft();
+        StudioUi.setLight(this,light);
+        themeDark.setEnabled(false);themeLight.setEnabled(false);
+        recreate();
+    }
+    @Override protected void onPause(){super.onPause();persistDraft();}
+    private void persistDraft(){
+        SharedPreferences.Editor p=getSharedPreferences("draft",MODE_PRIVATE).edit();EditText[] fs=fields();
         for(int i=0;i<fs.length;i++)p.putString("field"+i,val(fs[i]));
         p.putInt("nextExample",nextExample).putInt("tone",tone.getSelectedItemPosition()).putString("result",result.getText().toString())
          .putBoolean("dirty",dirty).putInt("renderedTone",renderedTone).putInt("renderedOptions",renderedOptions)
@@ -185,13 +208,13 @@ public class MainActivity extends Activity {
     private void markDirty(){if(!restoring&&result!=null&&PromptEngine.isVideoPrompt(result.getText().toString())){dirty=true;refreshResult();}}
     private void setPrompt(String value){setPrompt(value,tone.getSelectedItemPosition());}
     private void setPrompt(String value,int k){dirty=false;renderedTone=k;renderedOptions=options().key();result.setText(value);refreshResult();}
-    private void refreshResult(){profileTip.setText(options().profile.tip);copy.setEnabled(ready()&&!busy);last.setText(ready()?(idea.getText().toString().trim().isEmpty()?"Prompt para "+options().profile.label:idea.getText().toString()):dirty?"Cena alterada — gere novamente.":"Nenhum prompt gerado.");copy.setText(dirty?"Gere novamente antes de copiar":"Copiar prompt");
+    private void refreshResult(){profileTip.setText(options().profile.tip);copy.setEnabled(ready()&&!busy);last.setText(ready()?(idea.getText().toString().trim().isEmpty()?"Prompt para "+options().profile.label:idea.getText().toString()):dirty?"Cena alterada — gere novamente.":"Nenhum prompt gerado.");copy.setContentDescription(dirty?"Gere novamente antes de copiar":"Copiar prompt");
         if(ready()){java.util.List<String> notes=PromptEngine.review(scene(),options());checks.setText(notes.isEmpty()?"Campos principais preenchidos. Revise o vídeo após gerar.":"• "+String.join("\n• ",notes));}
         else checks.setText(dirty?"A cena ou suas configurações mudaram. Gere novamente.":"Gere um prompt para verificar os detalhes.");}
     private String val(EditText e){return e.getText().toString();}
     private PromptEngine.Scene scene(){PromptEngine.Scene s=new PromptEngine.Scene();s.idea=val(idea);s.initial=val(initial);s.people=val(people);s.location=val(location);s.actions=val(actions);s.dialogue=val(dialogue);s.camera=val(camera);s.end=val(end);s.voices=val(voices);return s;}
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
-    private void setBusy(boolean b,String msg){busy=b;status.setText(msg);predict.setEnabled(!b&&model!=null);train.setEnabled(!b&&model!=null);generate.setEnabled(!b);export.setEnabled(!b&&model!=null);load.setEnabled(!b);automatic.setEnabled(!b&&model!=null);example.setEnabled(!b);clear.setEnabled(!b);organize.setEnabled(!b);videoProfile.setEnabled(!b);language.setEnabled(!b);length.setEnabled(!b);cameraMode.setEnabled(!b);continuation.setEnabled(!b);referenceImage.setEnabled(!b);for(EditText e:fields())e.setEnabled(!b);tone.setEnabled(!b);refreshResult();}
+    private void setBusy(boolean b,String msg){busy=b;status.setText(msg);themeDark.setEnabled(!b);themeLight.setEnabled(!b);predict.setEnabled(!b&&model!=null);train.setEnabled(!b&&model!=null);generate.setEnabled(!b);export.setEnabled(!b&&model!=null);load.setEnabled(!b);automatic.setEnabled(!b&&model!=null);example.setEnabled(!b);clear.setEnabled(!b);organize.setEnabled(!b);videoProfile.setEnabled(!b);language.setEnabled(!b);length.setEnabled(!b);cameraMode.setEnabled(!b);continuation.setEnabled(!b);referenceImage.setEnabled(!b);for(EditText e:fields())e.setEnabled(!b);tone.setEnabled(!b);refreshResult();}
     private void done(String s){runOnUiThread(()->{if(!isDestroyed())setBusy(false,s);});}
     private void failed(String s){done(s);}
     private void save(TinyModel m)throws IOException{FileOutputStream out=stored.startWrite();try{m.write(out);stored.finishWrite(out);}catch(IOException|RuntimeException e){stored.failWrite(out);throw e;}}

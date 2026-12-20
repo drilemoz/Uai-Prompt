@@ -39,3 +39,12 @@ Testes Java e simulações de SDK/Release aprovados localmente. Build Android/in
 - Documentação oficial e recomendações em TECNICAS-DE-VIDEO.md; links na tela Modelo.
 - Sem API/SDK remoto, sem novas permissões. SDK 36 e workflow de APK direto mantidos.
 - Próxima etapa: validar resultados reais no Flow/Seedance/Kling/Runway/Sora e avaliar diferenças de aderência por modelo. Tradução livre ainda não disponível.
+
+0.1.0-alpha.12 — revisão visual solicitada (20/12/2026).
+- StudioUi.ActionGrid: layout adaptativo com até três colunas, largura real, altura mínima de 48 dp e linhas de altura uniforme.
+- StudioPalette e ActionLayout: cores semânticas e cálculo de grade testáveis em Java puro.
+- Tema claro/escuro persistente em Modelo > Aparência; tema escuro permanece padrão. Activity Main salva rascunho antes de recriar. As outras telas leem a mesma preferência ao abrir.
+- Central de legendas, editor, resultado, backup, projetos e navegação em takes: ações agrupadas; guias de IA condensados em botões com diálogo de técnicas.
+- Sem mudanças na geração ou nos pesos. Próxima etapa: compilar APK e testar visualmente em Moto G60, telas estreitas, fonte grande e modo claro.
+
+Alpha.13: assinatura release via quatro secrets, debug apenas em PR, SDK 36 mantido. Keystore e JSON separados do código. Testes do núcleo e CI/release simulados passaram; build Android real pendente.

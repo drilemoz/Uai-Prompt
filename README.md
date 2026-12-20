@@ -152,3 +152,14 @@ Disponível também no Estúdio de takes e na Central de legendas. Projetos anti
 Em Modelo > Técnicas de vídeo, consulte os guias oficiais. Consulte TECNICAS-DE-VIDEO.md para o mapa das fontes, técnicas, vocabulário e limitações.
 Não há conexão a APIs de vídeo, download de modelos ou permissões novas. No Runway Gen-4, use o texto de fala como roteiro e confira o áudio separadamente.
 Amostras da geração real dos cinco perfis para a mesma cena do senhor e do Louro: EXEMPLOS-PERFIS.txt.
+
+## 0.1.0-alpha.12 — interface compacta e tema claro
+- Em **Modelo > Aparência**, escolha Claro ou Escuro. Escuro continua sendo o padrão; a preferência é local e vale para as três atividades.
+- Botões agrupados em grades adaptativas de uma, duas ou três colunas: organização e exemplos, tom, cópia/edição, confirmação de falante, avanço, geração de clipe/pacote, operações de resultado, projetos e backup.
+- A largura real e o tamanho do texto determinam quantas ações cabem na linha. Os botões podem quebrar texto e mantêm alvos de toque de no mínimo 48 dp. As ações principais isoladas continuam em largura total.
+- Guias dos modelos de vídeo ficam em uma grade compacta; tocar no nome abre a técnica correspondente e permite consultar o guia oficial.
+- Os componentes nativos e os diálogos usam as cores do tema escolhido. A troca no Modelo preserva o rascunho e o prompt atual e recarrega os pesos locais já salvos.
+- Motor de geração, formatos de projeto, classificadores, SDK 36 e fluxo de APK individual permanecem inalterados.
+
+## 0.1.0-alpha.13 — assinatura permanente
+Em Settings > Secrets and variables > Actions, crie os quatro repository secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Use os valores do JSON de assinatura entregue separadamente; nunca envie o JSON ou keystore ao repositório. Guarde cópias privadas. Para versões publicadas, mantenha a mesma chave. Pull requests compilam debug sem secrets; demais builds exigem assinatura release e falham se faltarem secrets. O APK e SHA-256 continuam individuais. A primeira migração de debug para release pode exigir desinstalação; exporte seus dados antes. Para máxima privacidade, gere a chave localmente em vez de usar uma chave entregue pelo chat.

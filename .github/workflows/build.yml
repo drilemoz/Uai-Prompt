@@ -38,12 +38,33 @@ jobs:
           bash ci/check-sdk.sh
           java -version
           gradle --version
-      - name: Compilar APK debug
+      - name: Compilar APK de teste (pull request)
+        if: github.event_name == 'pull_request'
         run: bash ci/build-apk.sh
+      - name: Compilar APK com assinatura permanente
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Configure KEYSTORE_BASE64}" "${KEYSTORE_PASSWORD:?}" "${KEY_ALIAS:?}" "${KEY_PASSWORD:?}"
+          umask 077
+          export UAI_KEYSTORE_PATH=$(mktemp "$RUNNER_TEMP/uai-signing.XXXXXX")
+          trap 'rm -f "$UAI_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$UAI_KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          export UAI_BUILD_VARIANT=release
+          bash ci/build-apk.sh
+          echo 'UAI_BUILD_VARIANT=release' >> "$GITHUB_ENV"
       - name: Verificar APK e assinatura
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions app/build/outputs/apk/debug/app-debug.apk | tee build-logs/permissions.txt
+          variant=${UAI_BUILD_VARIANT:-debug}
+          apk="app/build/outputs/apk/$variant/app-$variant.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk" | tee build-logs/permissions.txt
           if grep -Fq android.permission.INTERNET build-logs/permissions.txt; then
             echo 'Permissão INTERNET inesperada'; exit 1
           fi

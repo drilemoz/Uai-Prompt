@@ -15,3 +15,4 @@ java -cp "$BUILD" PromptV2Test
 java -cp "$BUILD" TakePlannerTest
 java -cp "$BUILD" SpeakerReviewTest
 java -cp "$BUILD" VideoProfileTest
+java -cp "$BUILD" StudioLayoutTest

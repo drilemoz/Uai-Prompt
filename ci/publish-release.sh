@@ -16,4 +16,4 @@ args=()
 if [[ "$version" == *-* ]]; then args+=(--prerelease); fi
 gh release create "$tag" dist/UaiPromptIA.apk dist/UaiPromptIA.apk.sha256 \
   --target "$GITHUB_SHA" --title "Uai Prompt IA $version" \
-  --notes 'APK experimental assinado em modo debug. IA local, sem permissão INTERNET. Confira o SHA-256 antes de instalar.' "${args[@]}"
+  --notes 'APK experimental assinado com chave permanente de release. IA local, sem permissão INTERNET. Confira o SHA-256 antes de instalar.' "${args[@]}"
